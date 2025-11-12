@@ -1,0 +1,390 @@
+<div style="max-width: 1000px; margin: 0 auto;">
+  <div style="margin-bottom: 24px;">
+    <h1 style="font-size: 28px; font-weight: 600; margin-bottom: 8px;">
+      Generate Syllabus from Book
+    </h1>
+    <p style="color: #666; font-size: 14px;">
+      Select a textbook and configure parameters to generate an AI-powered syllabus
+    </p>
+  </div>
+
+  <!-- Configuration Form -->
+  <nz-card style="margin-bottom: 24px;" *ngIf="!generatedSyllabus">
+    <form nz-form [nzLayout]="'vertical'">
+      <!-- Book Selection -->
+      <nz-form-item>
+        <nz-form-label nzRequired>Select Textbook</nz-form-label>
+        <nz-form-control>
+          <nz-select 
+            [(ngModel)]="selectedBookId" 
+            name="book"
+            nzSize="large"
+            nzPlaceHolder="Choose a book from library..."
+            nzShowSearch
+            [nzLoading]="loading">
+            <nz-option 
+              *ngFor="let book of books" 
+              [nzValue]="book._id" 
+              [nzLabel]="book.title + ' by ' + book.author">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-row [nzGutter]="16">
+        <!-- Standard -->
+        <nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Educational Standard</nz-form-label>
+            <nz-form-control>
+              <nz-select [(ngModel)]="config.standard" name="standard" nzSize="large">
+                <nz-option *ngFor="let std of standards" [nzValue]="std" [nzLabel]="std"></nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+
+        <!-- Weeks -->
+        <nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Number of Weeks</nz-form-label>
+            <nz-form-control>
+              <nz-input-number 
+                [(ngModel)]="config.weeks" 
+                name="weeks"
+                [nzMin]="8" 
+                [nzMax]="20" 
+                nzSize="large"
+                style="width: 100%;">
+              </nz-input-number>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+      </nz-row>
+
+      <nz-row [nzGutter]="16">
+        <!-- Level -->
+        <nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Course Level</nz-form-label>
+            <nz-form-control>
+              <nz-select [(ngModel)]="config.level" name="level" nzSize="large">
+                <nz-option *ngFor="let lvl of levels" [nzValue]="lvl" [nzLabel]="lvl"></nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+
+        <!-- Credits -->
+        <nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-label>Credits</nz-form-label>
+            <nz-form-control>
+              <nz-input-number 
+                [(ngModel)]="config.credits" 
+                name="credits"
+                [nzMin]="1" 
+                [nzMax]="6" 
+                nzSize="large"
+                style="width: 100%;">
+              </nz-input-number>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+      </nz-row>
+
+      <!-- Generate Button -->
+      <nz-form-item>
+        <nz-form-control>
+          <button 
+            nz-button 
+            nzType="primary" 
+            nzSize="large" 
+            nzBlock
+            [nzLoading]="generating"
+            [disabled]="!selectedBookId"
+            (click)="generateSyllabus()">
+            <span nz-icon nzType="bulb" *ngIf="!generating"></span>
+            {{ generating ? 'Generating Syllabus...' : 'Generate Syllabus with AI' }}
+          </button>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </nz-card>
+
+  <!-- Generated Syllabus -->
+  <div *ngIf="generatedSyllabus">
+    <nz-alert
+      nzType="success"
+      nzMessage="Comprehensive Syllabus Generated Successfully!"
+      nzDescription="Review the complete, production-ready syllabus below. This includes detailed course structure, assessment methods, resources, and policies."
+      nzShowIcon
+      nzCloseable
+      style="margin-bottom: 24px;">
+    </nz-alert>
+
+    <!-- Course Metadata -->
+    <nz-card nzTitle="Course Information" style="margin-bottom: 24px;">
+      <nz-descriptions [nzColumn]="2" nzBordered>
+        <nz-descriptions-item nzTitle="Course Code" [nzSpan]="2">
+          <strong style="font-size: 18px; color: #1890ff;">{{ generatedSyllabus.courseMetadata?.courseCode }}</strong>
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Course Title" [nzSpan]="2">
+          {{ generatedSyllabus.courseMetadata?.courseTitle }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Credits">
+          {{ generatedSyllabus.courseMetadata?.creditHours }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Contact Hours">
+          {{ generatedSyllabus.courseMetadata?.totalContactHours }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Level">
+          <nz-tag [nzColor]="generatedSyllabus.courseMetadata?.level === 'graduate' ? 'purple' : 'blue'">
+            {{ generatedSyllabus.courseMetadata?.level }}
+          </nz-tag>
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Department">
+          {{ generatedSyllabus.courseMetadata?.department }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Semester">
+          {{ generatedSyllabus.courseMetadata?.semester }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Prerequisites" [nzSpan]="2">
+          <nz-tag *ngFor="let prereq of generatedSyllabus.courseMetadata?.prerequisites" nzColor="orange" style="margin: 2px;">
+            {{ prereq }}
+          </nz-tag>
+        </nz-descriptions-item>
+      </nz-descriptions>
+    </nz-card>
+
+    <!-- Course Description -->
+    <nz-card nzTitle="Course Description" style="margin-bottom: 24px;">
+      <div style="margin-bottom: 16px;">
+        <h4 style="color: #1890ff; margin-bottom: 8px;">Brief Description</h4>
+        <p>{{ generatedSyllabus.courseDescription?.briefDescription }}</p>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <h4 style="color: #1890ff; margin-bottom: 8px;">Detailed Description</h4>
+        <p style="line-height: 1.6;">{{ generatedSyllabus.courseDescription?.detailedDescription }}</p>
+      </div>
+      <div>
+        <h4 style="color: #1890ff; margin-bottom: 8px;">Course Objectives</h4>
+        <nz-list [nzDataSource]="generatedSyllabus.courseDescription?.courseObjectives" nzBordered nzSize="small">
+          <nz-list-item *ngFor="let objective of generatedSyllabus.courseDescription?.courseObjectives">
+            <span nz-icon nzType="target" style="margin-right: 8px;"></span>
+            {{ objective }}
+          </nz-list-item>
+        </nz-list>
+      </div>
+    </nz-card>
+
+    <!-- Learning Outcomes -->
+    <nz-card nzTitle="Learning Outcomes" style="margin-bottom: 24px;">
+      <nz-row [nzGutter]="24">
+        <nz-col [nzSpan]="8">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">
+            <span nz-icon nzType="bulb" nzTheme="twotone" [nzTwotoneColor]="'#1890ff'" style="margin-right: 8px;"></span>
+            Cognitive Outcomes
+          </h4>
+          <nz-list [nzDataSource]="generatedSyllabus.learningOutcomes?.cognitiveOutcomes" nzBordered nzSize="small">
+            <nz-list-item *ngFor="let outcome of generatedSyllabus.learningOutcomes?.cognitiveOutcomes">
+              {{ outcome }}
+            </nz-list-item>
+          </nz-list>
+        </nz-col>
+        <nz-col [nzSpan]="8">
+          <h4 style="color: #52c41a; margin-bottom: 16px;">
+            <span nz-icon nzType="tool" nzTheme="twotone" [nzTwotoneColor]="'#52c41a'" style="margin-right: 8px;"></span>
+            Practical Outcomes
+          </h4>
+          <nz-list [nzDataSource]="generatedSyllabus.learningOutcomes?.practicalOutcomes" nzBordered nzSize="small">
+            <nz-list-item *ngFor="let outcome of generatedSyllabus.learningOutcomes?.practicalOutcomes">
+              {{ outcome }}
+            </nz-list-item>
+          </nz-list>
+        </nz-col>
+        <nz-col [nzSpan]="8">
+          <h4 style="color: #722ed1; margin-bottom: 16px;">
+            <span nz-icon nzType="team" nzTheme="twotone" [nzTwotoneColor]="'#722ed1'" style="margin-right: 8px;"></span>
+            Professional Outcomes
+          </h4>
+          <nz-list [nzDataSource]="generatedSyllabus.learningOutcomes?.professionalOutcomes" nzBordered nzSize="small">
+            <nz-list-item *ngFor="let outcome of generatedSyllabus.learningOutcomes?.professionalOutcomes">
+              {{ outcome }}
+            </nz-list-item>
+          </nz-list>
+        </nz-col>
+      </nz-row>
+    </nz-card>
+
+    <!-- Course Content -->
+    <nz-card nzTitle="Course Content" style="margin-bottom: 24px;">
+      <div style="margin-bottom: 24px;">
+        <h4 style="color: #1890ff; margin-bottom: 8px;">Content Overview</h4>
+        <p style="line-height: 1.6;">{{ generatedSyllabus.courseContent?.overview }}</p>
+      </div>
+
+      <nz-row [nzGutter]="24">
+        <nz-col [nzSpan]="12">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">Course Modules</h4>
+          <nz-row [nzGutter]="16">
+            <nz-col [nzSpan]="24" *ngFor="let module of generatedSyllabus.courseContent?.modules">
+              <nz-card nzSize="small" [nzTitle]="module.title">
+                <p><strong>Duration:</strong> {{ module.duration }} weeks</p>
+                <p><strong>Topics:</strong></p>
+                <nz-list [nzDataSource]="module.topics" nzSize="small" nzBordered>
+                  <nz-list-item *ngFor="let topic of module.topics">
+                    {{ topic }}
+                  </nz-list-item>
+                </nz-list>
+                <p><strong>Textbook Chapters:</strong> {{ module.textbookChapters?.join(', ') }}</p>
+              </nz-card>
+            </nz-col>
+          </nz-row>
+        </nz-col>
+        <nz-col [nzSpan]="12">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">Weekly Schedule</h4>
+          <div style="max-height: 400px; overflow-y: auto;">
+            <div *ngFor="let week of generatedSyllabus.courseContent?.weeklyBreakdown" style="margin-bottom: 16px; padding: 12px; border: 1px solid #d9d9d9; border-radius: 6px;">
+              <h5 style="color: #1890ff; margin-bottom: 8px;">Week {{ week.week }}</h5>
+              <p style="margin: 4px 0;"><strong>Topics:</strong> {{ week.topics?.join(', ') }}</p>
+              <p style="margin: 4px 0;"><strong>Activities:</strong> {{ week.activities?.join(', ') }}</p>
+              <p style="margin: 4px 0;"><strong>Readings:</strong> {{ week.readings?.join(', ') }}</p>
+              <p style="margin: 4px 0;"><strong>Deliverables:</strong> {{ week.deliverables?.join(', ') }}</p>
+            </div>
+          </div>
+        </nz-col>
+      </nz-row>
+    </nz-card>
+
+    <!-- Assessment and Evaluation -->
+    <nz-card nzTitle="Assessment & Evaluation" style="margin-bottom: 24px;">
+      <nz-row [nzGutter]="24">
+        <nz-col [nzSpan]="12">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">Grading Distribution</h4>
+          <div *ngFor="let item of getGradingDistribution()" style="margin-bottom: 8px;">
+            <div style="display: flex; justify-content: space-between;">
+              <span>{{ item.category | titlecase }}</span>
+              <span style="font-weight: 600;">{{ item.percentage }}%</span>
+            </div>
+            <nz-progress [nzPercent]="item.percentage" [nzShowInfo]="false"></nz-progress>
+          </div>
+        </nz-col>
+        <nz-col [nzSpan]="12">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">Assessment Methods</h4>
+          <nz-list [nzDataSource]="generatedSyllabus.assessmentAndEvaluation?.assessmentMethods" nzBordered nzSize="small">
+            <nz-list-item *ngFor="let method of generatedSyllabus.assessmentAndEvaluation?.assessmentMethods">
+              <div>
+                <strong>{{ method.type }}</strong> - {{ method.weight }}
+                <br><small style="color: #666;">{{ method.description }}</small>
+              </div>
+            </nz-list-item>
+          </nz-list>
+        </nz-col>
+      </nz-row>
+
+      <div style="margin-top: 24px;">
+        <h4 style="color: #1890ff; margin-bottom: 16px;">Grading Scale</h4>
+        <nz-table [nzData]="getGradingScale()" [nzShowPagination]="false" nzSize="small">
+          <thead>
+            <tr>
+              <th>Grade</th>
+              <th>Percentage Range</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let grade of getGradingScale()">
+              <td><strong>{{ grade.grade }}</strong></td>
+              <td>{{ grade.range }}</td>
+            </tr>
+          </tbody>
+        </nz-table>
+      </div>
+    </nz-card>
+
+    <!-- Learning Resources -->
+    <nz-card nzTitle="Learning Resources" style="margin-bottom: 24px;">
+      <nz-row [nzGutter]="24">
+        <nz-col [nzSpan]="12">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">Required Textbook</h4>
+          <nz-card nzSize="small">
+            <h5>{{ generatedSyllabus.learningResources?.requiredTextbook?.title }}</h5>
+            <p><strong>Author:</strong> {{ generatedSyllabus.learningResources?.requiredTextbook?.author }}</p>
+            <p><strong>Usage:</strong> {{ generatedSyllabus.learningResources?.requiredTextbook?.usage }}</p>
+            <p><em>{{ generatedSyllabus.learningResources?.requiredTextbook?.relevance }}</em></p>
+          </nz-card>
+        </nz-col>
+        <nz-col [nzSpan]="12">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">Additional Resources</h4>
+          <nz-list [nzDataSource]="generatedSyllabus.learningResources?.additionalResources" nzBordered nzSize="small">
+            <nz-list-item *ngFor="let resource of generatedSyllabus.learningResources?.additionalResources">
+              <div>
+                <strong>{{ resource.title }}</strong>
+                <br><small style="color: #666;">{{ resource.type }} - {{ resource.purpose }}</small>
+              </div>
+            </nz-list-item>
+          </nz-list>
+        </nz-col>
+      </nz-row>
+
+      <div style="margin-top: 24px;">
+        <h4 style="color: #1890ff; margin-bottom: 16px;">Software Tools & Platforms</h4>
+        <nz-row [nzGutter]="8">
+          <nz-col [nzSpan]="12">
+            <strong>Software Tools:</strong>
+            <br><nz-tag *ngFor="let tool of generatedSyllabus.learningResources?.softwareTools" nzColor="geekblue" style="margin: 2px;">{{ tool }}</nz-tag>
+          </nz-col>
+          <nz-col [nzSpan]="12">
+            <strong>Online Platforms:</strong>
+            <br><nz-tag *ngFor="let platform of generatedSyllabus.learningResources?.onlinePlatforms" nzColor="green" style="margin: 2px;">{{ platform }}</nz-tag>
+          </nz-col>
+        </nz-row>
+      </div>
+    </nz-card>
+
+    <!-- Course Policies -->
+    <nz-card nzTitle="Course Policies" style="margin-bottom: 24px;">
+      <nz-row [nzGutter]="24">
+        <nz-col [nzSpan]="12">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">Attendance & Communication</h4>
+          <p><strong>Attendance:</strong> {{ generatedSyllabus.coursePolicies?.attendance }}</p>
+          <p><strong>Communication:</strong> {{ generatedSyllabus.coursePolicies?.communication }}</p>
+        </nz-col>
+        <nz-col [nzSpan]="12">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">Academic Policies</h4>
+          <p><strong>Late Work:</strong> {{ generatedSyllabus.assessmentAndEvaluation?.lateWorkPolicy }}</p>
+          <p><strong>Academic Integrity:</strong> {{ generatedSyllabus.assessmentAndEvaluation?.academicIntegrity }}</p>
+        </nz-col>
+      </nz-row>
+    </nz-card>
+
+    <!-- Professional Development -->
+    <nz-card nzTitle="Professional Development" style="margin-bottom: 24px;">
+      <nz-row [nzGutter]="24">
+        <nz-col [nzSpan]="12">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">Industry Connections</h4>
+          <p>{{ generatedSyllabus.professionalDevelopment?.industryConnections }}</p>
+          <p><strong>Career Preparation:</strong> {{ generatedSyllabus.professionalDevelopment?.careerPreparation }}</p>
+        </nz-col>
+        <nz-col [nzSpan]="12">
+          <h4 style="color: #1890ff; margin-bottom: 16px;">Certifications & Ethics</h4>
+          <p><strong>Certifications:</strong> {{ generatedSyllabus.professionalDevelopment?.certifications }}</p>
+          <p><strong>Professional Ethics:</strong> {{ generatedSyllabus.professionalDevelopment?.professionalEthics }}</p>
+        </nz-col>
+      </nz-row>
+    </nz-card>
+
+    <!-- Actions -->
+    <div style="text-align: center; margin-top: 32px;">
+      <button nz-button nzType="default" nzSize="large" style="margin-right: 8px;" (click)="reset()">
+        <span nz-icon nzType="close"></span>
+        Regenerate
+      </button>
+      <button nz-button nzType="primary" nzSize="large" (click)="saveSyllabus()">
+        <span nz-icon nzType="save"></span>
+        Save Syllabus
+      </button>
+    </div>
+  </div>
+</div>
+

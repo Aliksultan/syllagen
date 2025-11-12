@@ -1,0 +1,6 @@
+/* Book Recommendations specific styles */
+
+::ng-deep .ant-statistic-title {
+  opacity: 0.9;
+}
+

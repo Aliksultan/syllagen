@@ -1,0 +1,190 @@
+<div *ngIf="loading" style="text-align: center; padding: 60px 0;">
+  <nz-spin nzSimple [nzSize]="'large'"></nz-spin>
+  <div style="margin-top: 16px; color: #666;">Loading book details...</div>
+</div>
+
+<div *ngIf="!loading && book">
+  <!-- Book Header -->
+  <nz-page-header [nzTitle]="book.title" nzSubtitle="by {{book.author}}" nzBackIcon>
+    <nz-page-header-extra>
+      <button nz-button nzType="primary" (click)="generateSyllabus()">
+        <span nz-icon nzType="file-add"></span>
+        Generate Syllabus from Book
+      </button>
+    </nz-page-header-extra>
+  </nz-page-header>
+
+  <!-- Book Information -->
+  <nz-card nzTitle="Book Information" style="margin-top: 24px;">
+    <nz-descriptions [nzColumn]="2" nzBordered>
+      <nz-descriptions-item nzTitle="Title">{{ book.title }}</nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Author">{{ book.author }}</nz-descriptions-item>
+      <nz-descriptions-item nzTitle="ISBN">{{ book.isbn }}</nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Publisher">{{ book.publisher }}</nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Year">{{ book.year }}</nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Availability">
+        <nz-tag [nzColor]="getAvailabilityTag().color">
+          {{ getAvailabilityTag().text }}
+        </nz-tag>
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Physical Copies" *ngIf="book.isPhysical">
+        <nz-badge [nzCount]="book.physicalCopies" [nzShowZero]="true"></nz-badge>
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Online Access" *ngIf="book.isOnline">
+        <a [href]="book.onlineUrl" target="_blank" nz-button nzType="link" nzSize="small">
+          View Online
+        </a>
+      </nz-descriptions-item>
+    </nz-descriptions>
+  </nz-card>
+
+  <!-- PDF Content Analysis -->
+  <nz-card nzTitle="PDF Content Analysis" style="margin-top: 24px;">
+    <div *ngIf="!book?.hasPDF">
+      <nz-upload
+        nzType="drag"
+        [nzMultiple]="false"
+        [nzAccept]="'.pdf'"
+        [nzName]="'pdf'"
+        [nzBeforeUpload]="beforeUpload"
+        (nzChange)="handleUpload"
+        [nzDisabled]="uploading"
+        [nzAction]="getUploadUrl()">
+        <p class="ant-upload-drag-icon">
+          <span nz-icon nzType="file-pdf" nzTheme="outline"></span>
+        </p>
+        <p class="ant-upload-text">Click or drag PDF file to upload</p>
+        <p class="ant-upload-hint">
+          Upload textbook PDF for automatic content analysis (max 50MB)
+        </p>
+      </nz-upload>
+
+      <nz-progress
+        *ngIf="uploading"
+        [nzPercent]="uploadProgress"
+        nzStatus="active"
+        style="margin-top: 16px;">
+      </nz-progress>
+    </div>
+
+    <div *ngIf="book?.hasPDF && book?.pdfMetadata">
+      <nz-alert
+        nzType="success"
+        nzMessage="PDF Uploaded Successfully"
+        [nzDescription]="'File: ' + book.pdfMetadata.originalName + ' | Pages: ' + book.pdfMetadata.pageCount + ' | Size: ' + (book.pdfMetadata.size / 1024 / 1024).toFixed(1) + 'MB'"
+        style="margin-bottom: 16px;">
+      </nz-alert>
+
+      <div *ngIf="analysisComplete">
+        <div style="margin-bottom: 16px;">
+          <h4 style="margin-bottom: 8px;">Extracted Topics:</h4>
+          <nz-tag *ngFor="let topic of extractedTopics" nzColor="blue" style="margin: 4px;">
+            {{ topic }}
+          </nz-tag>
+        </div>
+
+        <div style="margin-bottom: 16px;" *ngIf="book?.difficulty">
+          <span style="font-weight: 600;">Difficulty Level:</span>
+          <nz-tag [nzColor]="getDifficultyColor(book.difficulty)" style="margin-left: 8px;">
+            {{ book.difficulty | titlecase }}
+          </nz-tag>
+        </div>
+
+        <div *ngIf="book?.contentSummary">
+          <h4 style="margin-bottom: 8px;">Content Summary:</h4>
+          <p style="color: #666; line-height: 1.6;">{{ book.contentSummary }}</p>
+        </div>
+      </div>
+    </div>
+  </nz-card>
+
+  <!-- Topics Covered -->
+  <nz-card nzTitle="Topics Covered" style="margin-top: 24px;">
+    <nz-tag *ngFor="let topic of book.topics" nzColor="blue" style="margin: 4px;">
+      {{ topic }}
+    </nz-tag>
+  </nz-card>
+
+  <!-- Courses Using This Book -->
+  <nz-card nzTitle="Courses Using This Textbook" style="margin-top: 24px;">
+    <nz-list [nzDataSource]="coursesUsingBook" nzBordered *ngIf="coursesUsingBook.length > 0">
+      <nz-list-item *ngFor="let course of coursesUsingBook">
+        <nz-list-item-meta
+          [nzTitle]="course.code + ': ' + course.name"
+          [nzDescription]="'Instructor: ' + course.teacherId?.name + ' | Students: ' + course.students">
+        </nz-list-item-meta>
+        <ul nz-list-item-actions>
+          <nz-list-item-action>
+            <button nz-button nzType="link" [routerLink]="['/courses', course._id]">
+              View Course
+            </button>
+          </nz-list-item-action>
+        </ul>
+      </nz-list-item>
+    </nz-list>
+    <nz-empty *ngIf="coursesUsingBook.length === 0" 
+              nzNotFoundContent="This book is not currently assigned to any courses">
+    </nz-empty>
+  </nz-card>
+
+  <!-- Top Universities Using This Book -->
+  <nz-card nzTitle="Used by Top Universities" style="margin-top: 24px;">
+    <div *ngIf="universitiesUsingBook.length === 0" style="text-align: center; padding: 40px; color: #666;">
+      <span nz-icon nzType="global" nzTheme="outline" style="font-size: 48px; margin-bottom: 16px; display: block;"></span>
+      <p>No universities currently using this textbook</p>
+      <p style="font-size: 12px; margin-top: 8px;">Upload PDF content to enable university matching</p>
+    </div>
+
+    <div *ngIf="universitiesUsingBook.length > 0">
+      <nz-row [nzGutter]="16">
+        <nz-col [nzSpan]="12" *ngFor="let uni of universitiesUsingBook.slice(0, 8); let i = index">
+          <nz-card nzHoverable style="margin-bottom: 16px;" [routerLink]="['/university', uni._id]">
+            <div style="display: flex; align-items: center;">
+              <nz-badge
+                [nzCount]="uni.worldRanking"
+                [nzStyle]="{ backgroundColor: getRankingColor(uni.worldRanking) }"
+                style="margin-right: 16px;">
+              </nz-badge>
+              <div style="flex: 1;">
+                <div style="font-weight: 600; font-size: 16px; margin-bottom: 4px;">
+                  {{ uni.name }}
+                </div>
+                <div style="color: #666; font-size: 12px; margin-bottom: 4px;">
+                  #{{ uni.worldRanking }} Global • {{ uni.country }}
+                </div>
+                <div *ngIf="uni.coursesUsingBook && uni.coursesUsingBook.length > 0">
+                  <div style="font-size: 13px; margin-bottom: 2px;">
+                    <strong>Course:</strong> {{ uni.coursesUsingBook[0].courseName }}
+                  </div>
+                  <div style="font-size: 12px; color: #999;">
+                    {{ uni.coursesUsingBook[0].courseCode }}
+                  </div>
+                </div>
+              </div>
+              <span nz-icon nzType="right" style="color: #d9d9d9;"></span>
+            </div>
+          </nz-card>
+        </nz-col>
+      </nz-row>
+
+      <div *ngIf="universitiesUsingBook.length > 8" style="text-align: center; margin-top: 16px;">
+        <button nz-button nzType="link">
+          View {{ universitiesUsingBook.length - 8 }} more universities
+        </button>
+      </div>
+    </div>
+  </nz-card>
+
+  <!-- Actions -->
+  <div style="margin-top: 24px; text-align: center;">
+    <button nz-button nzType="default" nzSize="large" style="margin-right: 8px;" routerLink="/library">
+      <span nz-icon nzType="arrow-left"></span>
+      Back to Library
+    </button>
+    <button nz-button nzType="primary" nzSize="large" (click)="generateSyllabus()">
+      <span nz-icon nzType="file-add"></span>
+      Generate Syllabus from This Book
+    </button>
+  </div>
+</div>
+

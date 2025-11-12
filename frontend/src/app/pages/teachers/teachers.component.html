@@ -1,0 +1,104 @@
+<div>
+  <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h1 style="font-size: 28px; font-weight: 600; margin-bottom: 8px;">
+        Faculty & Instructors
+      </h1>
+      <p style="color: #666; font-size: 14px;">
+        View faculty members and their expertise areas
+      </p>
+    </div>
+    <button nz-button nzType="primary" nzSize="large">
+      <span nz-icon nzType="plus"></span>
+      Add Teacher
+    </button>
+  </div>
+
+  <!-- Search Bar -->
+  <nz-card style="margin-bottom: 24px;">
+    <nz-input-group [nzPrefix]="searchIconTemplate" nzSize="large">
+      <input 
+        nz-input 
+        placeholder="Search by name or email..." 
+        [(ngModel)]="searchValue"
+      />
+    </nz-input-group>
+    <ng-template #searchIconTemplate>
+      <span nz-icon nzType="search"></span>
+    </ng-template>
+  </nz-card>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" style="text-align: center; padding: 60px 0;">
+    <nz-spin nzSimple [nzSize]="'large'"></nz-spin>
+  </div>
+
+  <!-- Teachers Grid -->
+  <nz-row [nzGutter]="[16, 16]" *ngIf="!loading">
+    <nz-col [nzSpan]="8" *ngFor="let teacher of filteredTeachers">
+      <nz-card [nzHoverable]="true">
+        <div style="text-align: center;">
+          <div style="width: 80px; height: 80px; border-radius: 50%; background: #1890ff; color: white; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; margin: 0 auto 16px;">
+            {{ teacher.name.charAt(0) }}
+          </div>
+          
+          <div style="font-size: 18px; font-weight: 600; margin-bottom: 4px;">
+            {{ teacher.name }}
+          </div>
+          
+          <div style="color: #666; font-size: 12px; margin-bottom: 8px;">
+            {{ teacher.email }}
+          </div>
+          
+          <nz-tag nzColor="blue" style="margin-bottom: 16px;">
+            {{ teacher.department }}
+          </nz-tag>
+          
+          <nz-divider></nz-divider>
+          
+          <div style="text-align: left;">
+            <div style="font-size: 12px; font-weight: 600; color: #666; margin-bottom: 8px;">
+              Expertise:
+            </div>
+            <nz-tag *ngFor="let exp of teacher.expertise" nzColor="green" style="margin: 2px;">
+              {{ exp }}
+            </nz-tag>
+          </div>
+          
+          <div style="margin-top: 16px;">
+            <button nz-button nzType="primary" nzBlock>
+              View Profile
+            </button>
+          </div>
+        </div>
+      </nz-card>
+    </nz-col>
+  </nz-row>
+
+  <!-- Summary Stats -->
+  <nz-card *ngIf="!loading" style="margin-top: 24px;">
+    <nz-row [nzGutter]="16">
+      <nz-col [nzSpan]="8">
+        <nz-statistic 
+          [nzValue]="teachers.length" 
+          [nzTitle]="'Total Faculty Members'">
+        </nz-statistic>
+      </nz-col>
+      <nz-col [nzSpan]="8">
+        <nz-statistic 
+          [nzValue]="csTeachers" 
+          [nzTitle]="'Computer Science'"
+          [nzValueStyle]="{ color: '#1890ff' }">
+        </nz-statistic>
+      </nz-col>
+      <nz-col [nzSpan]="8">
+        <nz-statistic 
+          [nzValue]="seTeachers" 
+          [nzTitle]="'Software Engineering'"
+          [nzValueStyle]="{ color: '#722ed1' }">
+        </nz-statistic>
+      </nz-col>
+    </nz-row>
+  </nz-card>
+</div>
+
