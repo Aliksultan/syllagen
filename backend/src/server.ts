@@ -1,9 +1,6 @@
 // Load environment variables FIRST, before any other imports
 const dotenv = require('dotenv');
-dotenv.config({ path: '/Users/nolanch/Desktop/syllagen/.env' });
-if (!process.env.GEMINI_API_KEY) {
-  dotenv.config({ path: '/Users/nolanch/Desktop/syllagen/backend/.env' });
-}
+dotenv.config();
 
 // Now import everything else
 const express = require('express');
@@ -51,7 +48,7 @@ const connectDB = async () => {
 app.use('/api/books', bookRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/syllabuses', syllabusRoutes);
-app.use('/api/teachers', teacherRoutes);
+app.use('/api/teacher-list', teacherRoutes);
 app.use('/api/universities', universityRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/reports', reportRoutes);
@@ -91,7 +88,7 @@ app.use((req: any, res: any) => {
 // Start server
 const startServer = async () => {
   await connectDB();
-  
+
   app.listen(PORT, () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
     console.log(`📊 API endpoints: http://localhost:${PORT}/api`);

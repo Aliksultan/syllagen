@@ -1,0 +1,266 @@
+<ng-container>
+  <nz-affix [nzOffsetTop]="0">
+    <nz-page-header [nzGhost]="false">
+      <nz-breadcrumb nz-page-header-breadcrumb>
+        <nz-breadcrumb-item>
+          <a [routerLink]="['/']">
+            <nz-icon nzType="home"></nz-icon>
+          </a>
+        </nz-breadcrumb-item>
+      </nz-breadcrumb>
+      <nz-page-header-title>Главная</nz-page-header-title>
+    </nz-page-header>
+  </nz-affix>
+
+
+  <!-- Innovation Hub Homepage -->
+  <div class="innovation-hub" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); min-height: 100vh;">
+
+    <!-- Hero Section -->
+    <div
+      style="background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%); color: white; padding: 60px 0; margin-bottom: 40px; position: relative; overflow: hidden;">
+      <!-- Animated background elements -->
+      <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0.1;">
+        <div
+          style="position: absolute; top: 20%; left: 10%; width: 60px; height: 60px; border: 2px solid #3b82f6; border-radius: 50%; animation: float 6s ease-in-out infinite;">
+        </div>
+        <div
+          style="position: absolute; top: 60%; right: 15%; width: 40px; height: 40px; background: #10b981; border-radius: 50%; animation: float 8s ease-in-out infinite reverse;">
+        </div>
+        <div
+          style="position: absolute; top: 30%; right: 25%; width: 80px; height: 3px; background: #f59e0b; transform: rotate(45deg); animation: pulse 4s ease-in-out infinite;">
+        </div>
+      </div>
+
+      <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1;">
+        <div style="text-align: center; margin-bottom: 40px;">
+          <h1
+            style="font-size: 48px; font-weight: 800; margin-bottom: 16px; background: linear-gradient(45deg, #3b82f6, #10b981, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+            🚀 Syllagen Innovation Hub
+          </h1>
+          <p style="font-size: 20px; opacity: 0.9; margin-bottom: 8px;">
+            AI-Powered Education Management for the Future
+          </p>
+          <p style="font-size: 16px; opacity: 0.7;">
+            Astana IT University's revolutionary approach to curriculum design and library optimization
+          </p>
+        </div>
+
+        <!-- Quick Action Cards -->
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 40px;">
+          <!-- AI Course Creator -->
+          <nz-card nzHoverable
+                   style="cursor: pointer; border: 2px solid transparent; transition: all 0.3s; background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3);"
+                   (click)="navigateTo('/ai-tools')" (mouseenter)="cardHover = 'course-list'" (mouseleave)="cardHover = ''">
+            <div style="text-align: center; padding: 20px 0;">
+              <div style="font-size: 48px; margin-bottom: 16px;">🎯</div>
+              <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 8px; color: #3b82f6;">AI Course Creator</h3>
+              <p style="color: #666; margin-bottom: 16px;">Generate complete courses with AI - just enter a course name
+              </p>
+              <button class="btn btn-primary btn-lg"
+                      style="background: #3b82f6; border-color: #3b82f6; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 16px;">
+                <span nz-icon nzType="plus"></span>
+                Create Course
+              </button>
+            </div>
+          </nz-card>
+
+          <!-- Syllabus Generator -->
+          <nz-card nzHoverable
+                   style="cursor: pointer; border: 2px solid transparent; transition: all 0.3s; background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);"
+                   (click)="navigateTo('/ai-tools/syllabus')" (mouseenter)="cardHover = 'syllabus'"
+                   (mouseleave)="cardHover = ''">
+            <div style="text-align: center; padding: 20px 0;">
+              <div style="font-size: 48px; margin-bottom: 16px;">📚</div>
+              <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 8px; color: #10b981;">Smart Syllabus
+                Generator</h3>
+              <p style="color: #666; margin-bottom: 16px;">Transform textbooks into comprehensive syllabi with AI</p>
+              <button class="ant-btn ant-btn-primary ant-btn-lg" style="background: #10b981; border-color: #10b981;">
+                <span nz-icon nzType="file-text"></span>
+                Generate Syllabus
+              </button>
+            </div>
+          </nz-card>
+
+          <!-- Library Optimizer -->
+          <nz-card nzHoverable
+                   style="cursor: pointer; border: 2px solid transparent; transition: all 0.3s; background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3);"
+                   (click)="navigateTo('/library-list/optimizer')" (mouseenter)="cardHover = 'library-list'"
+                   (mouseleave)="cardHover = ''">
+            <div style="text-align: center; padding: 20px 0;">
+              <div style="font-size: 48px; margin-bottom: 16px;">🔍</div>
+              <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 8px; color: #f59e0b;">Library Optimizer</h3>
+              <p style="color: #666; margin-bottom: 16px;">AI-powered gap analysis and smart book recommendations</p>
+              <button class="ant-btn ant-btn-primary ant-btn-lg" style="background: #f59e0b; border-color: #f59e0b;">
+                <span nz-icon nzType="bar-chart"></span>
+                Optimize Library
+              </button>
+            </div>
+          </nz-card>
+        </div>
+      </div>
+    </div>
+
+    <!-- Impact Metrics -->
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; margin-bottom: 40px;">
+      <h2 style="text-align: center; font-size: 32px; font-weight: 700; margin-bottom: 8px; color: #1a365d;">🎯 Real
+        Impact, Real
+        Results</h2>
+      <p style="text-align: center; color: #666; margin-bottom: 32px;">See how Syllagen is transforming education at
+        Astana IT
+        University</p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
+        <nz-card nzHoverable
+                 style="text-align: center; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white;">
+          <nz-statistic [nzValue]="95" [nzTitle]="'Coverage Achieved'" nzPrefix="🎯" style="color: white;">
+          </nz-statistic>
+          <p style="margin-top: 8px; opacity: 0.9;">Automated textbook-course matching</p>
+        </nz-card>
+
+        <nz-card nzHoverable
+                 style="text-align: center; background: linear-gradient(135deg, #10b981, #059669); color: white;">
+          <nz-statistic [nzValue]="2300000" [nzTitle]="'KZT Saved'" nzPrefix="💰" style="color: white;">
+          </nz-statistic>
+          <p style="margin-top: 8px; opacity: 0.9;">Optimized purchasing decisions</p>
+        </nz-card>
+
+        <nz-card nzHoverable
+                 style="text-align: center; background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">
+          <nz-statistic [nzValue]="10" [nzTitle]="'Minutes vs 2 Weeks'" nzPrefix="⚡" style="color: white;">
+          </nz-statistic>
+          <p style="margin-top: 8px; opacity: 0.9;">Course creation time reduction</p>
+        </nz-card>
+      </div>
+    </div>
+
+    <!-- AI Demo Showcase -->
+    <div style="background: #f8fafc; padding: 60px 0; margin-bottom: 40px;">
+      <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px;">
+        <div style="text-align: center; margin-bottom: 40px;">
+          <h2 style="font-size: 32px; font-weight: 700; margin-bottom: 8px; color: #1a365d;">🤖 See AI in Action</h2>
+          <p style="color: #666; font-size: 18px;">Experience the future of educational technology</p>
+        </div>
+
+        <nz-row [nzGutter]="32">
+          <nz-col [nzSpan]="12">
+            <nz-card nzTitle="🎨 AI Course Design" nzBordered="false" style="height: 100%;">
+              <p style="margin-bottom: 16px; line-height: 1.6;">
+                Watch how Syllagen transforms a simple course idea into a complete, ABET-compliant curriculum with
+                learning outcomes,
+                assessment methods, and resource requirements.
+              </p>
+              <div style="background: #f1f5f9; padding: 20px; border-radius: 8px; margin: 16px 0;">
+                <div style="display: flex; align-items: center; margin-bottom: 12px;">
+                  <span
+                    style="background: #3b82f6; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-right: 8px;">AI
+                    Input</span>
+                  <span style="font-weight: 500;">"Create a Machine Learning course"</span>
+                </div>
+                <div style="display: flex; align-items: center;">
+                  <span
+                    style="background: #10b981; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-right: 8px;">AI
+                    Output</span>
+                  <span style="font-weight: 500;">Complete syllabus with 14 weeks, assessments, resources</span>
+                </div>
+              </div>
+            </nz-card>
+          </nz-col>
+
+          <nz-col [nzSpan]="12">
+            <nz-card nzTitle="📊 Automated Compliance" nzBordered="false" style="height: 100%;">
+              <p style="margin-bottom: 16px; line-height: 1.6;">
+                Real-time monitoring ensures all courses meet Kazakhstan standards and ABET accreditation requirements,
+                with instant alerts
+                for any gaps.
+              </p>
+              <div style="background: #f1f5f9; padding: 20px; border-radius: 8px; margin: 16px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                  <span style="font-weight: 600;">Current Coverage</span>
+                  <span style="color: #10b981; font-weight: 700; font-size: 18px;">94.2%</span>
+                </div>
+                <nz-progress [nzPercent]="94.2" [nzShowInfo]="false" nzStrokeColor="#10b981"></nz-progress>
+                <p style="margin-top: 8px; font-size: 14px; color: #666;">Above Kazakhstan standard (≥50%)</p>
+              </div>
+            </nz-card>
+          </nz-col>
+        </nz-row>
+      </div>
+    </div>
+
+    <!-- Recent Activity & Quick Access -->
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; margin-bottom: 40px;">
+      <nz-row [nzGutter]="32">
+        <nz-col [nzSpan]="16">
+          <nz-card nzTitle="⚡ Recent AI Creations" [nzExtra]="refreshTemplate">
+            <div style="border: 1px solid #d9d9d9; border-radius: 4px;">
+              @for (activity of recentActivities; track activity.title) {
+                <div
+                  style="padding: 12px; border-bottom: 1px solid #d9d9d9; display: flex; justify-content: space-between; align-items: center;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 24px;">{{ activity.icon }}</span>
+                    <div>
+                      <div style="font-weight: 600;">{{ activity.title }}</div>
+                      <div style="font-size: 12px; color: #666;">{{ activity.description }}</div>
+                    </div>
+                  </div>
+                  <div style="color: #999; font-size: 12px;">{{ activity.time }}</div>
+                </div>
+              }
+            </div>
+          </nz-card>
+        </nz-col>
+
+        <nz-col [nzSpan]="8">
+          <nz-card nzTitle="🚀 Quick Actions">
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <button class="ant-btn ant-btn-primary" style="width: 100%;" (click)="navigateTo('/course-list/new/wizard')">
+                <span nz-icon nzType="plus"></span>
+                Manual Course Creation
+              </button>
+              <button class="ant-btn ant-btn-default" style="width: 100%;" (click)="navigateTo('/analytics')">
+                <span nz-icon nzType="bar-chart"></span>
+                View Full ReportsPage
+              </button>
+              <button class="ant-btn ant-btn-default" style="width: 100%;" (click)="navigateTo('/faculty')">
+                <span nz-icon nzType="team"></span>
+                Manage Faculty
+              </button>
+            </div>
+          </nz-card>
+        </nz-col>
+      </nz-row>
+    </div>
+
+  </div>
+
+  <!-- Templates -->
+  <ng-template #quickActionsTemplate>
+    <div style="display: flex; gap: 8px;">
+      <button class="ant-btn ant-btn-primary ant-btn-sm">
+        <span nz-icon nzType="download"></span>
+        Export
+      </button>
+      <button class="ant-btn ant-btn-default ant-btn-sm">
+        <span nz-icon nzType="setting"></span>
+        Settings
+      </button>
+    </div>
+  </ng-template>
+
+  <ng-template #refreshTemplate>
+    <button class="ant-btn ant-btn-text ant-btn-sm" (click)="refreshData()">
+      <span nz-icon nzType="reload"></span>
+      Refresh
+    </button>
+  </ng-template>
+
+  <!-- Loading State (keeping original for compatibility) -->
+  @if (loading) {
+    <div style="text-align: center; padding: 60px 0;">
+      <nz-spin nzSimple [nzSize]="'large'"></nz-spin>
+      <div style="margin-top: 16px; color: #666;">Loading Innovation Hub...</div>
+    </div>
+  }
+</ng-container>

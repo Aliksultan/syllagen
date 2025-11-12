@@ -21,7 +21,7 @@ export class GeminiService {
   }
 
   /**
-   * Generate course details from course name
+   * Generate course-list details from course-list name
    */
   async generateCourseDetails(courseName: string) {
     const prompt = `You are an educational AI assistant for Astana IT University in Kazakhstan.
@@ -46,13 +46,13 @@ Make it relevant to Kazakhstan IT industry and international standards. Be speci
       const result = await model.generateContent(prompt);
       const response = await result.response;
       const text = response.text();
-      
+
       // Extract JSON from response
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         return JSON.parse(jsonMatch[0]);
       }
-      
+
       throw new Error('Failed to parse AI response');
     } catch (error) {
       console.error('Gemini API error:', error);
@@ -216,12 +216,12 @@ Make this syllabus comprehensive, professional, and immediately usable by an ins
       const result = await model.generateContent(prompt);
       const response = await result.response;
       const text = response.text();
-      
+
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         return JSON.parse(jsonMatch[0]);
       }
-      
+
       throw new Error('Failed to parse AI response');
     } catch (error) {
       console.error('Gemini API error:', error);
@@ -250,12 +250,12 @@ Return JSON:
       const result = await model.generateContent(prompt);
       const response = await result.response;
       const text = response.text();
-      
+
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         return JSON.parse(jsonMatch[0]);
       }
-      
+
       throw new Error('Failed to parse AI response');
     } catch (error) {
       console.error('Gemini API error:', error);
@@ -287,12 +287,12 @@ Limit to 3-5 most relevant books.`;
       const result = await model.generateContent(prompt);
       const response = await result.response;
       const text = response.text();
-      
+
       const jsonMatch = text.match(/\[[\s\S]*\]/);
       if (jsonMatch) {
         return JSON.parse(jsonMatch[0]);
       }
-      
+
       throw new Error('Failed to parse AI response');
     } catch (error) {
       console.error('Gemini API error:', error);

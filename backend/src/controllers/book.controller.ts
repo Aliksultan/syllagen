@@ -86,7 +86,7 @@ export const bookController = {
     }
   },
 
-  // Get courses using this book
+  // Get course-list using this book
   async getCoursesUsingBook(req: Request, res: Response) {
     try {
       const { id } = req.params;

@@ -1,84 +1,71 @@
-<nz-layout class="full-height">
-  <!-- Sidebar -->
-  <nz-sider nzCollapsible [(nzCollapsed)]="isCollapsed" nzTheme="dark" [nzWidth]="280" style="background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);">
-    <div class="logo" style="padding: 20px; text-align: center; color: white; font-size: 20px; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;">
-      <span *ngIf="!isCollapsed" style="background: linear-gradient(45deg, #3b82f6, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🚀 Syllagen</span>
-      <span *ngIf="isCollapsed" style="color: #3b82f6;">⚡</span>
+<nz-layout class="app-layout">
+  <nz-sider nzCollapsible
+            class="menu-sidebar"
+            nzWidth="256px"
+            [nzCollapsedWidth]="0"
+            nzBreakpoint="md"
+            [(nzCollapsed)]="isCollapsed"
+            [nzTrigger]="null"
+  >
+    <div class="sidebar-logo">
+      <a>
+        <img src="/logo.png" alt="logo" height="113" width="113">
+        <h1>Syllagen</h1>
+      </a>
     </div>
 
-    <ul nz-menu nzTheme="dark" nzMode="inline" style="border: none; background: transparent;">
-
-      <!-- Innovation Hub - Primary Landing -->
-      <li nz-menu-item nzMatchRouter style="margin-bottom: 8px;">
-        <a routerLink="/hub" style="display: flex; align-items: center; padding: 12px 16px; border-radius: 8px; transition: all 0.3s;">
-          <span nz-icon nzType="home" style="font-size: 18px; margin-right: 12px;"></span>
-          <span style="font-weight: 600;">Innovation Hub</span>
+    <ul nz-menu nzTheme="dark" nzMode="inline" [nzInlineCollapsed]="isCollapsed">
+      <li nz-menu-item nzMatchRouter>
+        <a routerLink="/hub">
+          <nz-icon nzType="home" nzTheme="outline"/>
+          <span>Главная</span>
         </a>
       </li>
-
-      <!-- AI Tools - Star of the Show -->
-      <li nz-submenu nzTitle="🤖 AI Tools" nzIcon="bulb" style="margin-bottom: 8px;">
-        <ul style="background: rgba(59, 130, 246, 0.1); border-radius: 8px; margin: 4px 8px;">
-          <li nz-menu-item nzMatchRouter style="border-radius: 6px; margin: 2px 0;">
-            <a routerLink="/ai-tools" style="font-weight: 600; color: #3b82f6;">
-              <span nz-icon nzType="plus-circle" style="margin-right: 8px;"></span>
-              Course Creator
+      <li nz-submenu nzTitle="AI-инструменты" nzIcon="open-a-i">
+        <ul>
+          <li nz-menu-item nzMatchRouter>
+            <a [routerLink]="['ai-tools', 'ai-course-creator']">
+              <nz-icon nzType="plus-circle" nzTheme="outline"/>
+              <span>Создание курса</span>
             </a>
           </li>
-          <li nz-menu-item nzMatchRouter style="border-radius: 6px; margin: 2px 0;">
-            <a routerLink="/ai-tools/syllabus" style="font-weight: 600; color: #10b981;">
-              <span nz-icon nzType="file-text" style="margin-right: 8px;"></span>
-              Syllabus Generator
+          <li nz-menu-item nzMatchRouter>
+            <a [routerLink]="['ai-tools', 'syllabus']">
+              <nz-icon nzType="file-text" nzTheme="outline"/>
+              <span>Генерация учебного плана</span>
             </a>
           </li>
         </ul>
       </li>
-
-      <!-- Resource Center -->
-      <li nz-submenu nzTitle="📚 Resource Center" nzIcon="book" style="margin-bottom: 8px;">
-        <ul style="background: rgba(16, 185, 129, 0.1); border-radius: 8px; margin: 4px 8px;">
-          <li nz-menu-item nzMatchRouter style="border-radius: 6px; margin: 2px 0;">
-            <a routerLink="/library">
-              <span nz-icon nzType="book" style="margin-right: 8px;"></span>
-              Smart Library
+      <li nz-submenu nzTitle="Центр ресурсов" nzIcon="book">
+        <ul>
+          <li nz-menu-item nzMatchRouter>
+            <a [routerLink]="['resource-center', 'libraries']">
+              <nz-icon nzType="book"/>
+              <span>Библиотека</span>
             </a>
           </li>
-          <li nz-menu-item nzMatchRouter style="border-radius: 6px; margin: 2px 0;">
-            <a routerLink="/courses">
-              <span nz-icon nzType="file-text" style="margin-right: 8px;"></span>
-              Course Catalog
-            </a>
-          </li>
-          <li nz-menu-item nzMatchRouter style="border-radius: 6px; margin: 2px 0;">
-            <a routerLink="/faculty">
-              <span nz-icon nzType="team" style="margin-right: 8px;"></span>
-              Faculty Hub
+          <li nz-menu-item nzMatchRouter>
+            <a [routerLink]="['resource-center', 'courses']">
+              <nz-icon nzType="file-text"/>
+              <span>Каталог курсов</span>
             </a>
           </li>
         </ul>
       </li>
-
-      <!-- Analytics & Reports -->
-      <li nz-menu-item nzMatchRouter style="margin-bottom: 8px;">
-        <a routerLink="/analytics" style="display: flex; align-items: center; padding: 12px 16px; border-radius: 8px; transition: all 0.3s;">
-          <span nz-icon nzType="bar-chart" style="font-size: 18px; margin-right: 12px;"></span>
-          <span>Analytics & Reports</span>
+      <li nz-menu-item nzMatchRouter>
+        <a [routerLink]="['reports']">
+          <nz-icon nzType="bar-chart"/>
+          <span>Отчеты</span>
         </a>
       </li>
-
     </ul>
-    
-    <div *ngIf="!isCollapsed" style="position: absolute; bottom: 20px; left: 20px; color: rgba(255,255,255,0.65); font-size: 12px;">
-      <div style="font-weight: 600; color: white; margin-bottom: 4px;">Astana IT University</div>
-      <div>Department Head</div>
-      <div style="font-weight: 500; margin-top: 4px;">Askar Temirov</div>
-    </div>
   </nz-sider>
-  
-  <!-- Main Content -->
-  <nz-layout>
-    <nz-content style="margin: 24px 16px; padding: 24px; background: #fff; min-height: 280px;">
-      <router-outlet></router-outlet>
+  <nz-layout class="main-layout">
+    <nz-content>
+      <div class="inner-content">
+        <router-outlet></router-outlet>
+      </div>
     </nz-content>
   </nz-layout>
 </nz-layout>

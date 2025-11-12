@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import Course from '../models/Course';
 
 export const courseController = {
-  // Get all courses with populated references
+  // Get all course-list with populated references
   async getAll(req: Request, res: Response) {
     try {
       const courses = await Course.find()
@@ -16,14 +16,14 @@ export const courseController = {
     }
   },
 
-  // Get course by ID
+  // Get course-list by ID
   async getById(req: Request, res: Response) {
     try {
       const course = await Course.findById(req.params.id)
         .populate('teacherId')
         .populate('syllabusId')
         .populate('textbookIds');
-      
+
       if (!course) {
         return res.status(404).json({ error: 'Course not found' });
       }
@@ -33,24 +33,24 @@ export const courseController = {
     }
   },
 
-  // Create new course
+  // Create new course-list
   async create(req: Request, res: Response) {
     try {
       const course = new Course(req.body);
       await course.save();
-      
+
       const populated = await Course.findById(course._id)
         .populate('teacherId')
         .populate('syllabusId')
         .populate('textbookIds');
-      
+
       res.status(201).json(populated);
     } catch (error: any) {
       res.status(400).json({ error: error.message });
     }
   },
 
-  // Update course
+  // Update course-list
   async update(req: Request, res: Response) {
     try {
       const course = await Course.findByIdAndUpdate(
@@ -60,7 +60,7 @@ export const courseController = {
       ).populate('teacherId')
        .populate('syllabusId')
        .populate('textbookIds');
-      
+
       if (!course) {
         return res.status(404).json({ error: 'Course not found' });
       }
@@ -70,7 +70,7 @@ export const courseController = {
     }
   },
 
-  // Delete course
+  // Delete course-list
   async delete(req: Request, res: Response) {
     try {
       const course = await Course.findByIdAndDelete(req.params.id);

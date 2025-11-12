@@ -75,7 +75,7 @@ frontend/
 │   │   │   └── api.service.ts   # Backend API calls
 │   │   ├── app.component.*      # Root component with sidebar
 │   │   ├── app.module.ts        # Main module with NG-ZORRO imports
-│   │   └── app-routing.module.ts # Routes configuration
+│   │   └── app.routes.ts # Routes configuration
 │   ├── environments/            # Environment configs
 │   ├── index.html
 │   ├── main.ts
@@ -92,7 +92,7 @@ frontend/
 - **Compliance Metrics**: Tracks ≥70% coverage standard for Kazakhstan
 - **Deficit Detection**: Identifies courses below standard
 - **Purchase Planning**: Recommends books to acquire with budget estimates
-- **Automated Reports**: Export-ready Excel and PDF reports
+- **Automated ReportsPage**: Export-ready Excel and PDF reports
 
 ### Library
 - Browse all books with search functionality
@@ -162,7 +162,7 @@ Edit `src/styles.css` to customize Ant Design theme:
 
 ### Add New Pages
 1. Generate component: `ng generate component pages/my-page`
-2. Add route in `app-routing.module.ts`
+2. Add route in `app.routes.ts`
 3. Add menu item in `app.component.html`
 
 ## Development Tips

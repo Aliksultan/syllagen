@@ -1,0 +1,169 @@
+<ng-container>
+  <nz-affix [nzOffsetTop]="0">
+    <nz-page-header [nzGhost]="false">
+      <nz-breadcrumb nz-page-header-breadcrumb>
+        <nz-breadcrumb-item>
+          <a [routerLink]="['/']">
+            <nz-icon nzType="home"></nz-icon>
+          </a>
+        </nz-breadcrumb-item>
+        <nz-breadcrumb-item>AI-инструменты</nz-breadcrumb-item>
+        <nz-breadcrumb-item>Создание курса</nz-breadcrumb-item>
+      </nz-breadcrumb>
+      <nz-page-header-title>Создание курса</nz-page-header-title>
+    </nz-page-header>
+  </nz-affix>
+
+  @if (!loading && !aiSuggestions) {
+    <nz-card style="margin-bottom: 24px;">
+      <div style="max-width: 600px; margin: 0 auto; padding: 40px 0;">
+        <h2 style="text-align: center; margin-bottom: 24px;">What course would you like to create?</h2>
+        <input nz-input placeholder="e.g., Blockchain Technologies, Quantum Computing, Data Science..."
+               [(ngModel)]="courseName" (keyup.enter)="generateCourse()" style="font-size: 16px; padding: 16px;">
+        <ng-template #suffixIconSearch>
+          <span nz-icon nzType="search" style="font-size: 18px;"></span>
+        </ng-template>
+
+        <button nz-button nzType="primary" nzSize="large" nzBlock style="margin-top: 16px; height: 50px; font-size: 16px;"
+                (click)="generateCourse()" [disabled]="!courseName.trim()">
+          <span nz-icon nzType="bulb" nzTheme="outline"></span>
+          Generate Course with AI
+        </button>
+
+        <div style="margin-top: 24px; text-align: center; color: #999; font-size: 13px;">
+          <span nz-icon nzType="info-circle"></span>
+          AI will analyze global curricula and match with your library catalog
+        </div>
+      </div>
+    </nz-card>
+  }
+  @if (loading) {
+    <nz-card>
+      <div style="padding: 40px; text-align: center;">
+        <h2 style="margin-bottom: 32px;">Generating Course: "{{ courseName }}"</h2>
+
+        <div style="max-width: 600px; margin: 0 auto;">
+          @for (step of loadingSteps; track i; let i = $index) {
+            <div style="margin-bottom: 24px;">
+              <div style="display: flex; align-items: center; padding: 16px; border-radius: 8px;"
+                   [style.background-color]="i <= loadingStep ? '#e6f7ff' : '#f5f5f5'">
+                <div style="flex-shrink: 0; margin-right: 16px;">
+              <span nz-icon [nzType]="i < loadingStep ? 'check-circle' : (i === loadingStep ? 'loading' : step.icon)"
+                    [nzTheme]="i < loadingStep ? 'twotone' : 'outline'"
+                    [style.color]="i < loadingStep ? '#52c41a' : (i === loadingStep ? '#1890ff' : '#999')"
+                    style="font-size: 24px;">
+              </span>
+                </div>
+                <div style="flex: 1; text-align: left;">
+                  <div [style.color]="i <= loadingStep ? '#000' : '#999'"
+                       [style.font-weight]="i === loadingStep ? '600' : '400'">
+                    {{ step.label }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+
+          <nz-progress [nzPercent]="((loadingStep + 1) / loadingSteps.length) * 100" nzStatus="active"
+                       [nzShowInfo]="false" style="margin-top: 24px;">
+          </nz-progress>
+        </div>
+      </div>
+    </nz-card>
+  }
+  @if (!loading && aiSuggestions) {
+    <nz-alert nzType="success" nzMessage="Course Details Generated Successfully!"
+              nzDescription="Review the AI-generated details below and make any adjustments before creating the course."
+              nzShowIcon nzCloseable style="margin-bottom: 24px;">
+    </nz-alert>
+    <nz-card nzTitle="Course Overview" style="margin-bottom: 24px;">
+      <nz-descriptions [nzColumn]="2" nzBordered>
+        <nz-descriptions-item nzTitle="Course Code">
+          <nz-tag nzColor="blue">{{ aiSuggestions.courseCode }}</nz-tag>
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Level">
+          <nz-tag [nzColor]="aiSuggestions.level === 'graduate' ? 'purple' : 'blue'">
+            {{ aiSuggestions.level }}
+          </nz-tag>
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Course Name" [nzSpan]="2">
+          {{ courseName }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Description" [nzSpan]="2">
+          {{ aiSuggestions.description }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Suggested Instructor">
+          {{ aiSuggestions.suggestedTeacher?.name || 'TBD' }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Estimated Students">
+          {{ aiSuggestions.estimatedStudents }}
+        </nz-descriptions-item>
+      </nz-descriptions>
+    </nz-card>
+    <nz-card nzTitle="Learning Outcomes" style="margin-bottom: 24px;">
+      <nz-list [nzDataSource]="aiSuggestions.learningOutcomes" nzBordered>
+        @for (outcome of aiSuggestions.learningOutcomes; track i; let i = $index) {
+          <nz-list-item>
+            <span style="color: #1890ff; font-weight: 600; margin-right: 12px;">{{ i + 1 }}.</span>
+            {{ outcome }}
+          </nz-list-item>
+        }
+      </nz-list>
+    </nz-card>
+    <nz-card nzTitle="Suggested Topics" style="margin-bottom: 24px;">
+      <nz-row [nzGutter]="[8, 8]">
+        @for (topic of aiSuggestions.suggestedTopics; track topic; let i = $index) {
+          <nz-col [nzSpan]="8">
+            <nz-tag nzColor="geekblue" style="width: 100%; text-align: center; padding: 8px;">
+              Week {{ i + 1 }}: {{ topic }}
+            </nz-tag>
+          </nz-col>
+        }
+      </nz-row>
+    </nz-card>
+    <nz-card nzTitle="Recommended Textbooks from Library" style="margin-bottom: 24px;">
+      @if (aiSuggestions.recommendedBooks && aiSuggestions.recommendedBooks.length > 0) {
+        <div style="border: 1px solid #d9d9d9; border-radius: 4px;">
+          @for (book of aiSuggestions.recommendedBooks; track book._id) {
+            <div
+              style="padding: 12px; border-bottom: 1px solid #d9d9d9; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-weight: 600;">{{ book.title }}</div>
+                <div style="font-size: 12px; color: #666;">{{ book.author }} ({{ book.year }})</div>
+              </div>
+              <nz-tag [nzColor]="book.isAvailable ? 'green' : 'red'">
+                {{ book.isAvailable ? 'Available' : 'Not Available' }}
+              </nz-tag>
+            </div>
+          }
+        </div>
+      } @else {
+        <nz-empty nzNotFoundContent="No matching textbooks found in library"></nz-empty>
+      }
+    </nz-card>
+    @if (aiSuggestions.prerequisites && aiSuggestions.prerequisites.length > 0) {
+      <nz-card nzTitle="Prerequisites" style="margin-bottom: 24px;">
+        @for (prereq of aiSuggestions.prerequisites; track prereq) {
+          <nz-tag nzColor="orange" style="margin: 4px;">
+            {{ prereq }}
+          </nz-tag>
+        }
+      </nz-card>
+    }
+    <div style="text-align: center; margin-top: 32px;">
+      <button nz-button nzType="default" nzSize="large" style="margin-right: 8px;" (click)="reset()">
+        <span nz-icon nzType="close"></span>
+        Cancel
+      </button>
+      <button nz-button nzType="default" nzSize="large" style="margin-right: 8px;">
+        <span nz-icon nzType="edit"></span>
+        Edit Details
+      </button>
+      <button nz-button nzType="primary" nzSize="large" (click)="saveCourse()">
+        <span nz-icon nzType="check"></span>
+        Create Course
+      </button>
+    </div>
+  }
+</ng-container>

@@ -1,0 +1,113 @@
+<ng-container>
+  <nz-affix [nzOffsetTop]="0">
+    <nz-page-header [nzGhost]="false">
+      <nz-breadcrumb nz-page-header-breadcrumb>
+        <nz-breadcrumb-item>
+          <a [routerLink]="['/']">
+            <nz-icon nzType="home"></nz-icon>
+          </a>
+        </nz-breadcrumb-item>
+        <nz-breadcrumb-item>
+          Центр ресурсов
+        </nz-breadcrumb-item>
+        <nz-breadcrumb-item>
+          <a [routerLink]="['/library-list']">Библиотека</a>
+        </nz-breadcrumb-item>
+      </nz-breadcrumb>
+      <nz-page-header-title>Библиотека</nz-page-header-title>
+    </nz-page-header>
+  </nz-affix>
+
+  <nz-card style="margin-bottom: 24px;">
+    <input nz-input placeholder="Search by title or author..." [(ngModel)]="searchValue"/>
+    <ng-template #searchIconTemplate>
+      <span nz-icon nzType="search"></span>
+    </ng-template>
+  </nz-card>
+
+  @if (loading) {
+    <div style="text-align: center; padding: 60px 0;">
+      <nz-spin nzSimple [nzSize]="'large'"></nz-spin>
+      <div style="margin-top: 16px;">Loading books...</div>
+    </div>
+  } @else {
+    <nz-card>
+      <nz-table #booksTable [nzData]="filteredBooks" [nzPageSize]="10">
+        <thead>
+        <tr>
+          <th>Book</th>
+          <th>Publisher</th>
+          <th>Year</th>
+          <th>Availability</th>
+          <th>Physical Copies</th>
+          <th>Topics</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (book of booksTable.data; track book._id) {
+            <tr>
+              <td>
+                <div style="font-weight: 600; margin-bottom: 4px;">{{ book.title }}</div>
+                <div style="font-size: 12px; color: #666;">{{ book.author }}</div>
+                <div style="font-size: 11px; color: #999;">ISBN: {{ book.isbn }}</div>
+              </td>
+              <td>{{ book.publisher }}</td>
+              <td>{{ book.year }}</td>
+              <td>
+                <nz-tag [nzColor]="getAvailabilityTag(book).color">
+                  {{ getAvailabilityTag(book).text }}
+                </nz-tag>
+                @if (book.isOnline && book.onlineUrl) {
+                  <a [href]="book.onlineUrl" target="_blank" style="display: block; font-size: 11px; margin-top: 4px;">
+                    View Online
+                  </a>
+                }
+              </td>
+              <td>
+                <nz-badge [nzCount]="book.physicalCopies" [nzShowZero]="true"
+                          [nzStyle]="{ backgroundColor: book.physicalCopies > 0 ? '#52c41a' : '#d9d9d9' }">
+                </nz-badge>
+              </td>
+              <td>
+                @for (topic of book.topics?.slice(0, 2); track topic) {
+                  <nz-tag nzColor="blue" style="margin: 2px;">
+                    {{ topic }}
+                  </nz-tag>
+                }
+                @if (book.topics && book.topics.length > 2) {
+                  <nz-tag nzColor="default">
+                    +{{ book.topics.length - 2 }} more
+                  </nz-tag>
+                }
+              </td>
+              <td>
+                <button nz-button nzType="link" nzSize="small" [routerLink]="['/books', book._id]">View Details</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    </nz-card>
+    <nz-card style="margin-top: 24px;">
+      <nz-row [nzGutter]="16">
+        <nz-col [nzSpan]="6">
+          <nz-statistic [nzValue]="books.length" [nzTitle]="'Total Books'">
+          </nz-statistic>
+        </nz-col>
+        <nz-col [nzSpan]="6">
+          <nz-statistic [nzValue]="availableBooks" [nzTitle]="'Available'" [nzValueStyle]="{ color: '#3f8600' }">
+          </nz-statistic>
+        </nz-col>
+        <nz-col [nzSpan]="6">
+          <nz-statistic [nzValue]="physicalBooks" [nzTitle]="'Physical Copies'">
+          </nz-statistic>
+        </nz-col>
+        <nz-col [nzSpan]="6">
+          <nz-statistic [nzValue]="onlineBooks" [nzTitle]="'Online Access'" [nzValueStyle]="{ color: '#1890ff' }">
+          </nz-statistic>
+        </nz-col>
+      </nz-row>
+    </nz-card>
+  }
+</ng-container>

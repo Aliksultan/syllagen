@@ -126,7 +126,7 @@ Server will run on `http://localhost:3000`
 - `GET /api/correlation/course/:courseId` - Get detailed correlation for a course
 - `GET /api/correlation/missing-books` - Identify missing books
 
-### Reports
+### ReportsPage
 - `GET /api/reports/dashboard` - Dashboard statistics
 - `GET /api/reports/availability/excel` - Export availability report (Excel)
 - `GET /api/reports/availability/pdf` - Export availability report (PDF)

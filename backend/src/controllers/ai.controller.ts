@@ -6,30 +6,30 @@ import Teacher from '../models/Teacher';
 
 export const aiController = {
   /**
-   * AI-powered course creation
-   * POST /api/ai/create-course
+   * AI-powered course-list creation
+   * POST /api/ai/create-course-list
    * Body: { courseName: string }
    */
   async createCourse(req: Request, res: Response) {
     try {
       const { courseName } = req.body;
-      
+
       if (!courseName) {
         return res.status(400).json({ error: 'Course name is required' });
       }
 
-      // Generate course details using Gemini
+      // Generate course-list details using Gemini
       const aiResponse = await geminiService.generateCourseDetails(courseName);
-      
+
       // Find matching teacher by expertise
       const teachers = await Teacher.find();
-      const suggestedTeacher = teachers.find(t => 
-        t.expertise.some(exp => 
+      const suggestedTeacher = teachers.find(t =>
+        t.expertise.some(exp =>
           courseName.toLowerCase().includes(exp.toLowerCase())
         )
       ) || teachers[0];
 
-      // Find matching books from library
+      // Find matching books from library-list
       const allBooks = await Book.find({ isAvailable: true });
       const matchingBooks = allBooks.filter(book => {
         const bookText = `${book.title} ${book.author} ${book.topics.join(' ')}`.toLowerCase();
@@ -44,7 +44,7 @@ export const aiController = {
         courseName
       });
     } catch (error: any) {
-      console.error('AI course creation error:', error);
+      console.error('AI course-list creation error:', error);
       res.status(500).json({ error: error.message || 'AI generation failed' });
     }
   },
@@ -57,7 +57,7 @@ export const aiController = {
   async generateSyllabus(req: Request, res: Response) {
     try {
       const { bookId, config } = req.body;
-      
+
       const book = await Book.findById(bookId);
       if (!book) {
         return res.status(404).json({ error: 'Book not found' });
@@ -88,10 +88,10 @@ export const aiController = {
   async analyzeCorrelation(req: Request, res: Response) {
     try {
       const { syllabusId, bookId } = req.body;
-      
+
       const syllabus = await Syllabus.findById(syllabusId);
       const book = await Book.findById(bookId);
-      
+
       if (!syllabus || !book) {
         return res.status(404).json({ error: 'Syllabus or Book not found' });
       }
@@ -121,21 +121,21 @@ export const aiController = {
   async recommendBooks(req: Request, res: Response) {
     try {
       const { uncoveredTopics } = req.body;
-      
+
       if (!uncoveredTopics || !Array.isArray(uncoveredTopics)) {
         return res.status(400).json({ error: 'uncoveredTopics array is required' });
       }
 
       const recommendations = await geminiService.recommendBooksForTopics(uncoveredTopics);
-      
-      // Check which recommended books are already in library
+
+      // Check which recommended books are already in library-list
       const allBooks = await Book.find({ isAvailable: true });
       const enhancedRecommendations = recommendations.map((rec: any) => {
-        const existingBook = allBooks.find(b => 
+        const existingBook = allBooks.find(b =>
           b.title.toLowerCase().includes(rec.title.toLowerCase()) ||
           rec.title.toLowerCase().includes(b.title.toLowerCase())
         );
-        
+
         return {
           ...rec,
           inLibrary: !!existingBook,

@@ -26,7 +26,12 @@
             "tsConfig": "tsconfig.app.json",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              {
+                "glob": "**/*",
+                "input": "public",
+                "output": "/"
+              }
             ],
             "styles": [
               "node_modules/ng-zorro-antd/ng-zorro-antd.min.css",
@@ -65,9 +70,14 @@
               "buildTarget": "syllagen-frontend:build:production"
             },
             "development": {
-              "buildTarget": "syllagen-frontend:build:development"
+              "buildTarget": "syllagen-frontend:build:development",
+              "host": "0.0.0.0",
+              "open": false,
+              "port": 4300,
+              "proxyConfig": "proxy.conf.json"
             }
           },
+
           "defaultConfiguration": "development",
           "options": {
             "port": 4200

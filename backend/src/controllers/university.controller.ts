@@ -20,7 +20,7 @@ export const universityController = {
         'courses.textbooks': bookId
       }).sort({ worldRanking: 1 });
 
-      // Add course details for each university
+      // Add course-list details for each university
       const result = universities.map(uni => ({
         ...uni.toObject(),
         coursesUsingBook: uni.courses.filter(course =>
@@ -58,7 +58,7 @@ export const universityController = {
     }
   },
 
-  // Add course to university
+  // Add course-list to university
   async addCourse(req: Request, res: Response) {
     try {
       const { universityId } = req.params;

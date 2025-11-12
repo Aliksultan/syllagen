@@ -3,7 +3,7 @@ import correlationService from '../services/correlation.service';
 
 export const correlationController = {
   /**
-   * Get book availability analysis for all courses
+   * Get book availability analysis for all course-list
    */
   async getBookAvailability(req: Request, res: Response) {
     try {
@@ -15,7 +15,7 @@ export const correlationController = {
   },
 
   /**
-   * Get detailed correlation for specific course
+   * Get detailed correlation for specific course-list
    */
   async getCourseCorrelation(req: Request, res: Response) {
     try {

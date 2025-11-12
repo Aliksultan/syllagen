@@ -11,7 +11,7 @@ export class CorrelationService {
   }
 
   /**
-   * Calculate book availability for all courses with enhanced topic analysis
+   * Calculate book availability for all course-list with enhanced topic analysis
    */
   async calculateBookAvailability() {
     const courses = await Course.find()
@@ -56,7 +56,7 @@ export class CorrelationService {
   }
 
   /**
-   * AI-powered course-book correlation analysis
+   * AI-powered course-list-book correlation analysis
    */
   private async analyzeCourseBookCorrelation(syllabus: any, books: any[]) {
     try {
@@ -302,7 +302,7 @@ Respond with only this JSON object:
   }
 
   /**
-   * Get detailed correlation for a specific course with enhanced analysis
+   * Get detailed correlation for a specific course-list with enhanced analysis
    */
   async getCourseCorrelation(courseId: string) {
     const course = await Course.findById(courseId)
@@ -362,25 +362,25 @@ Respond with only this JSON object:
   }
 
   /**
-   * Identify missing books across all courses using AI analysis
+   * Identify missing books across all course-list using AI analysis
    */
   async identifyMissingBooks() {
     try {
-      // Get all courses with syllabi
+      // Get all course-list with syllabi
       const courses = await Course.find()
         .populate('syllabusId')
         .populate('textbookIds');
 
       const missingBooks: any[] = [];
 
-      // Analyze each course for gaps
+      // Analyze each course-list for gaps
       for (const course of courses) {
         const syllabus = course.syllabusId as any;
         const books = (course.textbookIds || []) as any[];
 
         if (!syllabus || books.length === 0) continue;
 
-        // Get uncovered topics for this course
+        // Get uncovered topics for this course-list
         const correlation = await this.getCourseCorrelation((course as any)._id.toString());
         const uncoveredTopics = correlation.uncoveredTopics || [];
 
@@ -393,7 +393,7 @@ Respond with only this JSON object:
             syllabus.level || 'undergraduate'
           );
 
-          // Add course context to recommendations
+          // Add course-list context to recommendations
           const enhancedRecommendations = recommendations.map((rec: any) => ({
             ...rec,
             forCourses: [course.code],
@@ -419,7 +419,7 @@ Respond with only this JSON object:
   }
 
   /**
-   * AI-powered book recommendations for course gaps
+   * AI-powered book recommendations for course-list gaps
    */
   private async recommendBooksForGaps(topics: string[], courseName: string, courseCode: string, level: string) {
     try {
@@ -485,7 +485,7 @@ Be specific and accurate - recommend real, existing textbooks that are actually 
   }
 
   /**
-   * Calculate priority based on course impact
+   * Calculate priority based on course-list impact
    */
   private calculatePriority(uncoveredTopicsCount: number, studentCount: number): string {
     const impactScore = uncoveredTopicsCount * Math.log10(studentCount + 1);

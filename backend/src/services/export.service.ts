@@ -4,7 +4,7 @@ import { Response } from 'express';
 
 export class ExportService {
   /**
-   * Export course availability report to Excel
+   * Export course-list availability report to Excel
    */
   async exportToExcel(data: any[], filename: string, res: Response) {
     const workbook = new ExcelJS.Workbook();
@@ -68,7 +68,7 @@ export class ExportService {
   }
 
   /**
-   * Export course availability report to PDF
+   * Export course-list availability report to PDF
    */
   async exportToPDF(data: any[], title: string, res: Response) {
     const doc = new PDFDocument({ margin: 50 });
@@ -109,7 +109,7 @@ export class ExportService {
       doc.text(`  Students: ${row.students} | Books: ${row.assignedBooks} | Coverage: ${row.coverageRate}% | Status: ${row.meetsStandard ? '✓ Compliant' : '✗ Below Standard'}`);
       doc.moveDown(0.5);
 
-      // Page break every 20 courses
+      // Page break every 20 course-list
       if ((index + 1) % 20 === 0 && index < data.length - 1) {
         doc.addPage();
       }

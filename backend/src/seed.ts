@@ -235,7 +235,7 @@ const seedDatabase = async () => {
       {
         code: 'CS401',
         name: 'Advanced Algorithms',
-        description: 'Graduate-level algorithms course',
+        description: 'Graduate-level algorithms course-list',
         teacherId: teachers[0]._id,
         syllabusId: syllabuses[0]._id,
         textbookIds: [books[0]._id],

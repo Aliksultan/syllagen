@@ -1,82 +1,82 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { firstValueFrom, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
-  private apiUrl = environment.apiUrl;
-  
+  private apiUrl = '/api';
+
   private httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json'
     })
   };
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {
+  }
 
   // Books
-  getBooks(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/books`);
+  getBooks(): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/books`));
   }
 
-  getBookById(id: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/books/${id}`);
+  getBookById(id: string): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/books/${id}`));
   }
 
-  createBook(book: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/books`, book, this.httpOptions);
+  createBook(book: any): Promise<any> {
+    return firstValueFrom(this.http.post(`${this.apiUrl}/books`, book, this.httpOptions));
   }
 
   // Courses
-  getCourses(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/courses`);
+  getCourses(): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/courses`));
   }
 
-  getCourseById(id: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/courses/${id}`);
+  getCourseById(id: string): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/courses/${id}`));
   }
 
-  createCourse(course: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/courses`, course, this.httpOptions);
+  createCourse(course: any): Promise<any> {
+    return firstValueFrom(this.http.post(`${this.apiUrl}/courses`, course, this.httpOptions));
   }
 
   // Syllabuses
-  getSyllabuses(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/syllabuses`);
+  getSyllabuses(): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/syllabuses`));
   }
 
-  getSyllabusById(id: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/syllabuses/${id}`);
+  getSyllabusById(id: string): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/syllabuses/${id}`));
   }
 
-  createSyllabus(syllabus: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/syllabuses`, syllabus, this.httpOptions);
+  createSyllabus(syllabus: any): Promise<any> {
+    return firstValueFrom(this.http.post(`${this.apiUrl}/syllabuses`, syllabus, this.httpOptions));
   }
 
   // Teachers
-  getTeachers(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/teachers`);
+  getTeachers(): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/teachers`));
   }
 
   // Correlation
-  getBookAvailability(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/correlation/availability`);
+  getBookAvailability(): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/correlation/availability`));
   }
 
-  getCourseCorrelation(courseId: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/correlation/course/${courseId}`);
+  getCourseCorrelation(courseId: string): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/correlation/course/${courseId}`));
   }
 
-  getMissingBooks(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/correlation/missing-books`);
+  getMissingBooks(): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/correlation/missing-books`));
   }
 
-  // Reports
-  getDashboardStats(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/reports/dashboard`);
+  // ReportsPage
+  getDashboardStats(): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/reports/dashboard`));
   }
 
   getAvailabilityExcelUrl(): string {
@@ -92,20 +92,20 @@ export class ApiService {
   }
 
   // AI
-  createCourseWithAI(courseName: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/ai/create-course`, { courseName }, this.httpOptions);
+  createCourseWithAI(courseName: string): Promise<any> {
+    return firstValueFrom(this.http.post(`${this.apiUrl}/ai/create-course`, {courseName}, this.httpOptions));
   }
 
-  generateSyllabus(bookId: string, config: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/ai/generate-syllabus`, { bookId, config }, this.httpOptions);
+  generateSyllabus(bookId: string, config: any): Promise<any> {
+    return firstValueFrom(this.http.post(`${this.apiUrl}/ai/generate-syllabus`, {bookId, config}, this.httpOptions));
   }
 
-  analyzeCorrelation(syllabusId: string, bookId: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/ai/correlate`, { syllabusId, bookId }, this.httpOptions);
+  analyzeCorrelation(syllabusId: string, bookId: string): Promise<any> {
+    return firstValueFrom(this.http.post(`${this.apiUrl}/ai/correlate`, {syllabusId, bookId}, this.httpOptions));
   }
 
-  recommendBooks(uncoveredTopics: string[]): Observable<any> {
-    return this.http.post(`${this.apiUrl}/ai/recommend-books`, { uncoveredTopics }, this.httpOptions);
+  recommendBooks(uncoveredTopics: string[]): Promise<any> {
+    return firstValueFrom(this.http.post(`${this.apiUrl}/ai/recommend-books`, {uncoveredTopics}, this.httpOptions));
   }
 
   // Books
@@ -119,25 +119,25 @@ export class ApiService {
     });
   }
 
-  getBook(bookId: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/books/${bookId}`);
+  getBook(bookId: string): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/books/${bookId}`));
   }
 
-  getCoursesUsingBook(bookId: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/books/${bookId}/courses`);
+  getCoursesUsingBook(bookId: string): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/books/${bookId}/courses`));
   }
 
   // Universities
-  getUniversities(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/universities`);
+  getUniversities(): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/universities`));
   }
 
-  getUniversitiesByBook(bookId: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/universities/book/${bookId}`);
+  getUniversitiesByBook(bookId: string): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/universities/book/${bookId}`));
   }
 
-  getUniversity(universityId: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/universities/${universityId}`);
+  getUniversity(universityId: string): Promise<any> {
+    return firstValueFrom(this.http.get(`${this.apiUrl}/universities/${universityId}`));
   }
 }
 

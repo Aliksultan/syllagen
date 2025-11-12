@@ -1,156 +1,109 @@
-/* Global Styles */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+:host {
+  display: flex;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background-color: #f0f2f5;
-  color: #000000d9;
+.app-layout {
 }
 
-/* Ant Design theme overrides */
-:root {
-  --primary-color: #1890ff;
-  --success-color: #52c41a;
-  --warning-color: #faad14;
-  --error-color: #f5222d;
-}
+.menu-sidebar {
+  z-index: 10;
+  min-height: 100vh;
+  box-shadow: 2px 0 6px rgba(0, 21, 41, .35);
 
-/* Custom utilities */
-.text-center {
-  text-align: center;
-}
+  overflow: auto;
+  height: 100%;
+  position: fixed;
+  left: 0;
 
-.full-height {
-  height: 100vh;
-}
-
-/* Smooth transitions */
-* {
-  transition: all 0.2s ease-in-out;
-}
-
-/* Global animations for modern feel */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  ul li {
+    justify-content: space-between;
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+
+.trigger:hover {
+  color: #1890ff;
 }
 
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* Enhanced card hover effects */
-.ant-card-hoverable:hover {
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  transform: translateY(-2px);
-}
-
-/* Better button hover effects */
-.ant-btn:hover {
-  transform: translateY(-1px);
-}
-
-/* Improved sidebar styling */
-.ant-layout-sider {
-  background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
-}
-
-.ant-menu-dark {
-  background: transparent;
-}
-
-.ant-menu-dark.ant-menu-submenu-open > .ant-menu-submenu-title {
-  background: rgba(59, 130, 246, 0.1);
-}
-
-/* Progress bar styling */
-.ant-progress-bg {
-  background: linear-gradient(90deg, #3b82f6, #10b981);
-}
-
-/* Enhanced input focus states */
-.ant-input:focus,
-.ant-input-number:focus,
-.ant-select-focused .ant-select-selector {
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-  border-color: #3b82f6;
-}
-
-/* Better table row hover */
-.ant-table-tbody > tr:hover > td {
-  background: rgba(59, 130, 246, 0.05);
-}
-
-/* Loading animations */
-.ant-spin-nested-loading {
-  animation: fadeIn 0.3s ease-in-out;
-}
-
-/* Notification improvements */
-.ant-notification {
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-}
-
-/* Modal improvements */
-.ant-modal-content {
-  border-radius: 12px;
+.sidebar-logo {
+  position: relative;
+  height: 64px;
+  padding-left: 24px;
   overflow: hidden;
+  line-height: 64px;
+  background: #001529;
+  transition: all .3s;
 }
 
-.ant-modal-header {
-  border-radius: 12px 12px 0 0;
+.sidebar-logo img {
+  display: inline-block;
+  height: 32px;
+  width: 32px;
+  vertical-align: middle;
 }
 
-/* Badge improvements */
-.ant-badge-count {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+.sidebar-logo h1 {
+  display: inline-block;
+  margin: 0 0 0 20px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  font-family: Avenir, Helvetica Neue, Arial, Helvetica, sans-serif;
+  vertical-align: middle;
 }
 
-/* Improved scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+nz-header {
+  padding: 0;
+  width: 100%;
+  z-index: 2;
 }
 
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 4px;
+.app-header {
+  position: relative;
+  height: 64px;
+  padding: 0;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 21, 41, .08);
+  display: flex;
+  justify-content: space-between;
+
+  .header-trigger {
+    height: 64px;
+    padding: 0 24px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all .3s, padding 0s;
+  }
+
+  .user-profile-btn {
+    padding: 16px;
+  }
+
+  nz-tag.dev-tag {
+    margin-top: 5px;
+    height: 24px;
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 4px;
+nz-content {
+
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #a1a1a1;
+.inner-content {
+  padding: 24px;
+  background: #fff;
+  height: 100%;
 }
 
+.main-layout {
+  margin-left: 256px;
+  transition: all .3s, padding 0s;
+  min-height: 100vh;
+}
+
+.main-layout__collapsed {
+  margin-left: 0;
+}

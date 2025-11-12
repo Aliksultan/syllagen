@@ -1,0 +1,398 @@
+<ng-container>
+  <nz-affix [nzOffsetTop]="0">
+    <nz-page-header [nzGhost]="false">
+      <nz-breadcrumb nz-page-header-breadcrumb>
+        <nz-breadcrumb-item>
+          <a [routerLink]="['/']">
+            <nz-icon nzType="home"></nz-icon>
+          </a>
+        </nz-breadcrumb-item>
+        <nz-breadcrumb-item>
+          <a [routerLink]="['/course-list']">Каталог курсов</a>
+        </nz-breadcrumb-item>
+        <nz-breadcrumb-item>Детали курса</nz-breadcrumb-item>
+      </nz-breadcrumb>
+      @if (course) {
+        <nz-page-header-title>{{ course.code }}: {{ course.name }}</nz-page-header-title>
+      }
+    </nz-page-header>
+  </nz-affix>
+
+  @if (loading) {
+    <div style="text-align: center; padding: 60px 0;">
+      <nz-spin nzSimple [nzSize]="'large'"></nz-spin>
+      <div style="margin-top: 16px; color: #666;">Loading course details...</div>
+    </div>
+  }
+
+  @if (!loading && course) {
+    <!-- Course Header -->
+    <nz-page-header [nzTitle]="course.code + ': ' + course.name" nzBackIcon>
+      <nz-page-header-extra>
+        <button nz-button nzType="primary">
+          <span nz-icon nzType="edit"></span>
+          Edit Course
+        </button>
+      </nz-page-header-extra>
+      <nz-page-header-content>
+        <nz-descriptions nzSize="small" [nzColumn]="3">
+          <nz-descriptions-item nzTitle="Instructor">
+            {{ course.teacherId?.name || 'N/A' }}
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Students">
+            {{ course.students }}
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Semester">
+            {{ course.semester }}
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Level">
+            <nz-tag [nzColor]="course.level === 'graduate' ? 'purple' : 'blue'">
+              {{ course.level }}
+            </nz-tag>
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Department">
+            {{ course.department }}
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Coverage">
+            <nz-progress
+              [nzPercent]="correlation?.overallCoverage || 0"
+              [nzStatus]="correlation?.overallCoverage >= 70 ? 'success' : 'exception'">
+            </nz-progress>
+          </nz-descriptions-item>
+        </nz-descriptions>
+      </nz-page-header-content>
+    </nz-page-header>
+
+    <!-- Syllabus Topics -->
+    @if (course.syllabusId) {
+      <nz-card nzTitle="Syllabus Topics" style="margin-top: 24px;">
+        <div style="border: 1px solid #d9d9d9; border-radius: 4px;">
+          @for (topic of course.syllabusId.topics; track topic) {
+            <div style="padding: 12px; border-bottom: 1px solid #d9d9d9;">
+              <span nz-icon nzType="book" nzTheme="outline" style="margin-right: 8px;"></span>
+              {{ topic }}
+            </div>
+          }
+        </div>
+      </nz-card>
+    }
+
+    <!-- Assigned Textbooks -->
+    <nz-card nzTitle="Assigned Textbooks" style="margin-top: 24px;">
+      @if (course.textbookIds && course.textbookIds.length > 0) {
+        <div style="border: 1px solid #d9d9d9; border-radius: 4px;">
+          @for (book of course.textbookIds; track book._id) {
+            <div
+              style="padding: 12px; border-bottom: 1px solid #d9d9d9; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-weight: 600;">{{ book.title }}</div>
+                <div style="font-size: 12px; color: #666;">{{ book.author }} ({{ book.year }})</div>
+              </div>
+              <nz-tag [nzColor]="book.isAvailable ? 'green' : 'red'">
+                {{ book.isAvailable ? 'Available' : 'Not Available' }}
+              </nz-tag>
+            </div>
+          }
+        </div>
+      } @else {
+        <nz-empty nzNotFoundContent="No textbooks assigned"></nz-empty>
+      }
+    </nz-card>
+
+    <!-- Enhanced Topic Coverage Analysis -->
+    @if (correlation && correlation.analysis) {
+      <nz-card nzTitle="AI-Powered Topic Coverage Analysis" style="margin-top: 24px;">
+        <!-- Overall Metrics -->
+        <div style="margin-bottom: 24px;">
+          <nz-row [nzGutter]="16">
+            <nz-col [nzSpan]="6">
+              <nz-statistic
+                [nzValue]="correlation.overallCoverage"
+                [nzTitle]="'Overall Coverage'"
+                [nzSuffix]="'%'"
+                [nzValueStyle]="{ color: correlation.overallCoverage >= 80 ? '#3f8600' : correlation.overallCoverage >= 60 ? '#faad14' : '#cf1322' }">
+              </nz-statistic>
+            </nz-col>
+            <nz-col [nzSpan]="6">
+              <nz-statistic
+                [nzValue]="correlation.weightedCoverage || correlation.overallCoverage"
+                [nzTitle]="'Weighted Coverage'"
+                [nzSuffix]="'%'"
+                [nzValueStyle]="{ color: '#1890ff' }">
+              </nz-statistic>
+            </nz-col>
+            <nz-col [nzSpan]="6">
+              <nz-statistic
+                [nzValue]="correlation.analysis?.overallMetrics?.fullyCoveredTopics || 0"
+                [nzTitle]="'Fully Covered Topics'">
+              </nz-statistic>
+            </nz-col>
+            <nz-col [nzSpan]="6">
+              <nz-statistic
+                [nzValue]="correlation.uncoveredTopics?.length || 0"
+                [nzTitle]="'Uncovered Topics'"
+                [nzValueStyle]="{ color: '#cf1322' }">
+              </nz-statistic>
+            </nz-col>
+          </nz-row>
+        </div>
+
+        <!-- Strengths and Gaps -->
+        <nz-row [nzGutter]="16" style="margin-bottom: 24px;">
+          <nz-col [nzSpan]="12">
+            <nz-card nzSize="small" nzTitle="Strengths">
+              @if (correlation.analysis?.strengths?.length) {
+                <ul style="padding-left: 20px; margin: 0;">
+                  @for (strength of correlation.analysis?.strengths || []; track strength) {
+                    <li style="margin-bottom: 4px; color: #52c41a;">
+                      {{ strength }}
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <nz-empty nzNotFoundContent="No specific strengths identified"></nz-empty>
+              }
+            </nz-card>
+          </nz-col>
+          <nz-col [nzSpan]="12">
+            <nz-card nzSize="small" nzTitle="Gaps & Areas for Improvement">
+              @if (correlation.analysis?.gaps?.length) {
+                <ul style="padding-left: 20px; margin: 0;">
+                  @for (gap of correlation.analysis?.gaps || []; track gap) {
+                    <li style="margin-bottom: 4px; color: #faad14;">
+                      {{ gap }}
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <nz-empty nzNotFoundContent="No significant gaps identified"></nz-empty>
+              }
+            </nz-card>
+          </nz-col>
+        </nz-row>
+
+        <!-- Detailed Topic Analysis -->
+        @if (correlation.coverageMatrix) {
+          <nz-card nzTitle="Detailed Topic-by-Topic Analysis" style="margin-bottom: 24px;">
+            <nz-table [nzData]="correlation.coverageMatrix" [nzPageSize]="15">
+              <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Importance</th>
+                @for (book of course.textbookIds; track book._id) {
+                  <th>{{ book.title | slice:0:20 }}{{ book.title.length > 20 ? '...' : '' }}</th>
+                }
+                <th>Best Coverage</th>
+                <th>Overall Status</th>
+                <th>Recommendations</th>
+              </tr>
+              </thead>
+              <tbody>
+                @for (row of correlation.coverageMatrix; track row.topic) {
+                  <tr>
+                    <td style="font-weight: 500; max-width: 200px;">
+                      <div style="word-wrap: break-word;">{{ row.topic }}</div>
+                    </td>
+                    <td>
+                      <nz-tag [nzColor]="getImportanceColor(row.importance)">
+                        {{ row.importance | titlecase }}
+                      </nz-tag>
+                    </td>
+                    @for (coverage of row.coverage; track $index) {
+                      <td style="text-align: center;">
+                        @if (coverage) {
+                          <div>
+                            <nz-tag [nzColor]="getCoverageLevelColor(coverage.coverageLevel)">
+                              {{ coverage.relevanceScore }}%
+                            </nz-tag>
+                            <div style="font-size: 10px; color: #999; margin-top: 2px;">
+                              {{ coverage.coverageLevel }}
+                            </div>
+                          </div>
+                        }
+                      </td>
+                    }
+                    <td>
+                      @if (row.coverage && row.coverage.length > 0) {
+                        <div>
+                          <nz-tag [nzColor]="getCoverageLevelColor(getBestCoverage(row.coverage).level)">
+                            {{ getBestCoverage(row.coverage).score }}%
+                          </nz-tag>
+                          <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                            {{ getBestCoverage(row.coverage).book }}
+                          </div>
+                        </div>
+                      }
+                    </td>
+                    <td>
+                      <nz-tag [nzColor]="getOverallCoverageColor(row.overallCoverage)">
+                        {{ row.overallCoverage | titlecase }}
+                      </nz-tag>
+                    </td>
+                    <td style="max-width: 200px;">
+                      <div style="font-size: 12px; color: #666; word-wrap: break-word;">
+                        {{ row.recommendations }}
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </nz-table>
+          </nz-card>
+        }
+
+        <!-- Book Utilization Analysis -->
+        @if (correlation.bookUtilization) {
+          <nz-card nzTitle="Book Utilization Analysis" style="margin-bottom: 24px;">
+            <nz-row [nzGutter]="16">
+              @for (book of correlation.bookUtilization; track book.bookId) {
+                <nz-col [nzSpan]="12">
+                  <nz-card nzSize="small" [nzTitle]="getBookTitle(book.bookId, course.textbookIds)">
+                    <nz-progress
+                      [nzPercent]="book.utilizationRate"
+                      [nzStatus]="book.utilizationRate > 70 ? 'success' : book.utilizationRate > 40 ? 'normal' : 'exception'"
+                      [nzShowInfo]="true">
+                    </nz-progress>
+                    <div style="margin-top: 12px;">
+                      <div style="font-weight: 500; margin-bottom: 4px;">Primary Topics:</div>
+                      @for (topic of book.primaryTopics; track topic) {
+                        <nz-tag nzColor="green" style="margin: 2px; font-size: 11px;">
+                          {{ topic }}
+                        </nz-tag>
+                      }
+                    </div>
+                    @if (book.secondaryTopics?.length) {
+                      <div style="margin-top: 8px;">
+                        <div style="font-weight: 500; margin-bottom: 4px;">Secondary Topics:</div>
+                        @for (topic of book.secondaryTopics; track topic) {
+                          <nz-tag nzColor="orange" style="margin: 2px; font-size: 11px;">
+                            {{ topic }}
+                          </nz-tag>
+                        }
+                      </div>
+                    }
+                  </nz-card>
+                </nz-col>
+              }
+            </nz-row>
+          </nz-card>
+        }
+
+        <!-- AI Recommendations -->
+        @if (correlation.analysis?.recommendations) {
+          <nz-card nzTitle="AI Recommendations" style="margin-bottom: 24px;">
+            <nz-alert
+              nzType="info"
+              nzMessage="Suggested Improvements"
+              [nzDescription]="getRecommendationsText()"
+              nzShowIcon>
+            </nz-alert>
+          </nz-card>
+        }
+      </nz-card>
+    }
+
+    <!-- Fallback Basic Analysis -->
+    @if (correlation && !correlation.analysis && correlation.coverageMatrix) {
+      <nz-card nzTitle="Basic Topic Coverage Analysis" style="margin-top: 24px;">
+        <nz-alert
+          nzType="warning"
+          [nzMessage]="'Basic Analysis Only - ' + correlation.overallCoverage + '% Coverage'"
+          [nzDescription]="'AI analysis unavailable. Upload PDF content for detailed analysis.'"
+          nzShowIcon
+          style="margin-bottom: 16px;">
+        </nz-alert>
+
+        <nz-table [nzData]="correlation.coverageMatrix" [nzPageSize]="10">
+          <thead>
+          <tr>
+            <th>Topic</th>
+            @for (book of course.textbookIds; track book._id) {
+              <th>{{ book.title | slice:0:20 }}{{ book.title.length > 20 ? '...' : '' }}</th>
+            }
+            <th>Coverage</th>
+            <th>Status</th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (row of correlation.coverageMatrix; track row.topic) {
+              <tr>
+                <td style="font-weight: 500;">{{ row.topic }}</td>
+                @for (bookCov of row.booksCovering; track $index) {
+                  <td style="text-align: center;">
+                <span nz-icon [nzType]="bookCov.isCovered ? 'check-circle' : 'close-circle'"
+                      [style.color]="bookCov.isCovered ? '#52c41a' : '#ff4d4f'"
+                      style="font-size: 18px;">
+                </span>
+                  </td>
+                }
+                <td>{{ row.coverageCount }} / {{ row.booksCovering.length }}</td>
+                <td>
+                  <nz-tag [nzColor]="getCoverageColor(row.status)">
+                    {{ getCoverageText(row.status) }}
+                  </nz-tag>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </nz-card>
+    }
+
+    <!-- Recommended Alternative Books -->
+    @if (recommendedBooks && recommendedBooks.length > 0) {
+      <nz-card nzTitle="Recommended Books for Uncovered Topics" style="margin-top: 24px;">
+        <nz-alert
+          nzType="warning"
+          [nzMessage]="correlation?.uncoveredTopics?.length + ' topics are not covered by current textbooks'"
+          nzDescription="Consider adding these books to improve topic coverage."
+          nzShowIcon
+          style="margin-bottom: 16px;">
+        </nz-alert>
+
+        <div style="border: 1px solid #d9d9d9; border-radius: 4px;">
+          @for (book of recommendedBooks; track book.title) {
+            <div style="padding: 16px; border-bottom: 1px solid #d9d9d9;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+                <div style="flex: 1;">
+                  <div style="font-weight: 600; margin-bottom: 4px;">{{ book.title }}</div>
+                  <div style="font-size: 12px; color: #666; margin-bottom: 8px;">{{ book.author }}</div>
+                  <div style="margin-bottom: 8px;">
+                    <strong>Covers:</strong>
+                    @for (topic of book.topicsCovered; track topic) {
+                      <nz-tag nzColor="blue" style="margin: 2px;">
+                        {{ topic }}
+                      </nz-tag>
+                    }
+                  </div>
+                  <div style="color: #666; font-size: 13px;">{{ book.reason }}</div>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <nz-tag [nzColor]="book.inLibrary ? 'green' : 'orange'">
+                    {{ book.inLibrary ? 'In Library' : 'Purchase Needed' }}
+                  </nz-tag>
+                  <button nz-button nzType="link" nzSize="small">
+                    {{ book.inLibrary ? 'Add to Course' : 'Request Purchase' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </nz-card>
+    }
+
+    <!-- Actions -->
+    <div style="margin-top: 24px; text-align: center;">
+      <button nz-button nzType="default" nzSize="large" style="margin-right: 8px;" routerLink="/courses">
+        <span nz-icon nzType="arrow-left"></span>
+        Back to Courses
+      </button>
+      <button nz-button nzType="primary" nzSize="large">
+        <span nz-icon nzType="edit"></span>
+        Adjust Syllabus
+      </button>
+    </div>
+  }
+</ng-container>
+
