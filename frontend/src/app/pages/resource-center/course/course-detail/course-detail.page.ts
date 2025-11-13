@@ -21,6 +21,7 @@ import { NzAlertComponent } from 'ng-zorro-antd/alert';
 import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { NzAffixComponent } from 'ng-zorro-antd/affix';
 import { NzBreadCrumbComponent, NzBreadCrumbItemComponent } from 'ng-zorro-antd/breadcrumb';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
 
 @Component({
   selector: 'app-course-list-detail-page',
@@ -49,7 +50,8 @@ import { NzBreadCrumbComponent, NzBreadCrumbItemComponent } from 'ng-zorro-antd/
     NzBreadCrumbComponent,
     NzBreadCrumbItemComponent,
     RouterLink,
-    NzPageHeaderTitleDirective
+    NzPageHeaderTitleDirective,
+    NzButtonComponent
   ],
   styleUrls: ['./course-detail.page.css']
 })
