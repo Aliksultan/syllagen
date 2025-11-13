@@ -10,7 +10,9 @@ import {
   MenuUnfoldOutline,
   OpenAIOutline,
   PlusCircleOutline,
-  TeamOutline
+  TeamOutline,
+  FileSearchOutline,
+  InboxOutline
 } from '@ant-design/icons-angular/icons';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 
@@ -25,7 +27,9 @@ const icons = [
   TeamOutline,
   BarChartOutline,
   OpenAIOutline,
-  HomeOutline
+  HomeOutline,
+  FileSearchOutline,
+  InboxOutline
 ];
 
 export function provideNzIcons(): EnvironmentProviders {

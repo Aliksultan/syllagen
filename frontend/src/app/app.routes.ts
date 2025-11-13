@@ -1,15 +1,13 @@
 import { Routes } from '@angular/router';
 import { LibraryListPage } from '@app/pages/resource-center/library/library-list/library-list.page';
-import { BookRecommendationsPage } from '@app/pages/resource-center/book/book-recommendations/book-recommendations.page';
-import { LibraryOptimizerPage } from '@app/pages/resource-center/library/library-optimizer/library-optimizer.page';
 import { CourseListPage } from '@app/pages/resource-center/course/course-list/course-list.page';
 import { AiCourseCreationPage } from '@app/pages/ai-tools/ai-course-creation/ai-course-creation.page';
 import { SyllabusGenerationPage } from '@app/pages/ai-tools/syllabus-generation/syllabus-generation.page';
 import { CourseSavePage } from '@app/pages/resource-center/course/course-save/course-save.page';
 import { CourseDetailPage } from '@app/pages/resource-center/course/course-detail/course-detail.page';
 import { BookDetailPage } from '@app/pages/resource-center/book/book-detail/book-detail.page';
-import { ReportsPage } from '@app/pages/reports/reports.page';
 import { DashboardPage } from '@app/pages/dashboard/dashboard.page';
+import { BookRecommendationsPage } from '@app/pages/reports/book-recommendations/book-recommendations.page';
 
 export const routes: Routes = [
   {path: '', redirectTo: '/hub', pathMatch: 'full'},
@@ -28,8 +26,7 @@ export const routes: Routes = [
         path: 'libraries',
         children: [
           {path: '', component: LibraryListPage},
-          {path: 'recommendations', component: BookRecommendationsPage},
-          {path: 'optimizer', component: LibraryOptimizerPage},
+
         ]
       },
       {
@@ -50,7 +47,9 @@ export const routes: Routes = [
   },
   {
     path: 'reports',
-    component: ReportsPage
+    children: [
+      {path: 'book-recommendations', component: BookRecommendationsPage},
+    ]
   },
 ];
 
